@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL-oefensessie 6BWE</title>
+<meta name="claude:search" content="Interactieve SQL-oefensessie in het Nederlands voor leerlingen van het secundair onderwijs. Leerlingen lezen de theorie met uitvoerbare voorbeelden, schrijven zelf SQL-queries die automatisch nagekeken worden en leggen een eindtoets af waarvan het resultaat als PDF wordt gedownload. Lijkt op een online leerplatform of codeacademie met een ingebouwde databank.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e3f3f8);--card:light-dark(#ffffff,#0c3040);--line:light-dark(#b9dbe6,#1d4b5c);
+--soft:light-dark(#eef8fb,#0a2a38);--muted:light-dark(#3d5b67,#9cc0cc);--pink:#ff2e7e;--pinkink:light-dark(#c8004f,#ff6fa5);
+--code:#041b25;--codeink:#e3f3f8;--ok:light-dark(#0b7a4b,#4fd69a);--okbg:light-dark(#e2f6ec,#0d3a2b);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fde8e6,#3d1d1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:'Space Grotesk',system-ui,sans-serif;font-weight:700;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:21px;margin-top:1.4em}h4{font-size:17px;margin:0 0 .3em}
+code,pre,textarea.ed,table.rs,.dbcard ul{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-ligatures:none;font-feature-settings:'liga' 0,'calt' 0}
+code{background:var(--soft);border:1px solid var(--line);padding:0 .3em;border-radius:5px;font-size:.9em;overflow-wrap:anywhere}
+pre{overflow-x:auto;margin:0}
+a{color:var(--pinkink)}
+button{font:600 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.pri{background:var(--pink);border-color:var(--pink);color:#fff}
+button.ink{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+input[type=text]{font:16px Inter,sans-serif;min-height:48px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+/* top */
+header.top{background:#06222e;color:#e3f3f8;border-bottom:1px solid #1d4b5c;position:sticky;top:0;z-index:20}
+header.top .in{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:10px max(3vw,16px)}
+.brand{font:700 19px 'Space Grotesk',sans-serif;display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand i{display:inline-block;width:14px;height:14px;background:var(--pink);border-radius:3px;transform:rotate(45deg)}
+.stat{font-size:14px;display:flex;align-items:center;gap:8px}
+.stat b{font:700 18px 'Space Grotesk',sans-serif;color:#fff}
+.bar{height:6px;background:#1d4b5c}
+.bar>i{display:block;height:100%;width:0;background:var(--pink);transition:width .4s}
+.navt{display:none}
+/* layout */
+.wrap{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1400px;margin:0 auto}
+nav.side{padding:24px 16px 24px max(2vw,16px);position:sticky;top:64px;align-self:start;max-height:calc(100vh - 64px);overflow:auto}
+nav.side a{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.25}
+nav.side a:hover{background:var(--soft)}
+nav.side a.cur{background:var(--card);box-shadow:inset 3px 0 0 var(--pink);font-weight:600}
+nav.side .ring{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 11px 'Space Grotesk',sans-serif;border:2px solid var(--line);background:var(--card)}
+nav.side .ring.done{background:var(--ok);border-color:var(--ok);color:var(--card)}
+nav.side .ring.part{border-color:var(--pink)}
+nav.side .grp{font:600 13px Inter,sans-serif;color:var(--muted);margin:18px 10px 6px}
+main{padding:28px max(4vw,16px) 80px;max-width:980px;width:100%}
+.chap{font:600 14px Inter,sans-serif;color:var(--pinkink);margin-bottom:6px}
+.lead{font-size:18px;color:var(--muted);max-width:62ch}
+.theory p,.theory li{max-width:70ch}
+.syntax{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:14px 18px;margin:18px 0}
+.syntax .lbl{display:inline-block;font:700 13px Inter,sans-serif;background:var(--ink);color:var(--bg);padding:3px 10px;border-radius:6px;margin-bottom:10px}
+.syntax pre{font-size:15px;line-height:1.5;white-space:pre-wrap}
+.syntax p{margin:.6em 0 0;color:var(--muted);font-size:15px}
+.tip{background:var(--card);border-left:5px solid var(--pink);border-radius:0 12px 12px 0;padding:12px 16px;margin:18px 0;font-size:15px}
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+.trio>div{background:var(--card);border-radius:14px;padding:16px;border:1px solid var(--line)}
+.trio p{margin:0;font-size:15px}
+table.crud{border-collapse:collapse;margin:14px 0;background:var(--card);border-radius:12px;overflow:hidden;width:100%;max-width:640px}
+table.crud th{font:700 15px 'JetBrains Mono',monospace;text-align:left;padding:10px 14px;background:var(--ink);color:var(--bg);white-space:nowrap;width:1%}
+table.crud td{padding:10px 14px;border-bottom:1px solid var(--line);font-size:15px}
+.kw{color:#ff7fb0;font-weight:600}.str{color:#9fe3b8}.nu{color:#ffd27a}.cmt{color:#7fa3b0;font-style:italic}
+.syntax .kw{color:var(--pinkink)}.syntax .str{color:var(--ok)}.syntax .nu{color:#b26b00}.syntax .cmt{color:var(--muted)}
+/* runner */
+.run{background:var(--code);color:var(--codeink);border-radius:14px;margin:16px 0;overflow:hidden}
+.run .bar2{display:flex;gap:8px;align-items:center;padding:8px 10px 8px 14px;background:#0a2c3b;flex-wrap:wrap}
+.run .bar2 span{font:600 13px Inter,sans-serif;color:#9cc0cc;margin-right:auto}
+.run .bar2 button{min-height:36px;padding:0 14px;font-size:14px;border-color:#2d5a6b;color:var(--codeink)}
+.run .bar2 button.pri{border-color:var(--pink);color:#fff}
+textarea.ed{display:block;width:100%;background:transparent;color:var(--codeink);border:0;resize:vertical;padding:14px 16px;font-size:15px;line-height:1.55;min-height:70px;tab-size:2;outline-offset:-3px}
+textarea.ed::placeholder{color:#6f909c}
+.out{background:var(--card);color:var(--ink);border-top:0}
+.out:empty{display:none}
+.res{padding:10px 14px}
+.res .meta{font-size:13px;color:var(--muted);margin-bottom:6px}
+.tw{overflow-x:auto;max-height:340px;overflow-y:auto;border:1px solid var(--line);border-radius:8px}
+table.rs{border-collapse:collapse;font:14px 'JetBrains Mono',monospace;width:max-content;min-width:100%}
+table.rs th{position:sticky;top:0;background:var(--soft);text-align:left;padding:6px 12px;border-bottom:2px solid var(--line);font-weight:600}
+table.rs td{padding:5px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.rs td.n{text-align:right}table.rs td.null{color:var(--muted);font-style:italic}
+.err{padding:12px 16px;background:var(--badbg);color:var(--bad);font-size:15px}
+/* exercises */
+.exhead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-top:48px;border-top:3px solid var(--ink);padding-top:18px;flex-wrap:wrap}
+.exhead h2{margin:0}
+.dots{display:flex;gap:6px}.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink)}.dots i.ok{background:var(--ok);border-color:var(--ok)}
+.ex{background:var(--card);border-radius:16px;padding:20px;margin:18px 0;border:1px solid var(--line)}
+.ex.solved{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+.ex .num{font:700 13px Inter,sans-serif;color:var(--muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.db{font:600 12px 'JetBrains Mono',monospace;background:var(--ink);color:var(--bg);padding:2px 8px;border-radius:5px}
+.ex .q{font-size:17px;margin:0 0 12px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;justify-content:flex-start;font-weight:400;border:2px solid var(--line);background:var(--soft);padding:10px 14px;height:auto;line-height:1.35;font-size:16px}
+.opts button.sel{border-color:var(--ink)}
+.opts button.right{border-color:var(--ok);background:var(--okbg)}
+.opts button.wrong{border-color:var(--bad);background:var(--badbg)}
+.fb{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:15px}
+.fb:empty{display:none}
+.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg);color:var(--bad)}.fb.info{background:var(--soft);color:var(--ink)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.acts button{min-height:40px;font-size:14px}
+.want{margin-top:12px}
+.want>b{font-size:14px;display:block;margin-bottom:4px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:40px;flex-wrap:wrap}
+/* start */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-bottom:40px}
+.hero form{display:grid;gap:10px;max-width:420px;margin-top:20px}
+.hero label{font-weight:600;font-size:14px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:24px 0}
+.steps div{background:var(--card);border-radius:14px;padding:14px;border:1px solid var(--line)}
+.steps b{font:700 34px 'Space Grotesk',sans-serif;color:var(--pinkink);display:block;line-height:1}
+.dbgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.dbcard{background:var(--card);border-radius:14px;padding:16px;border:1px solid var(--line)}
+.dbcard ul{list-style:none;padding:0;margin:8px 0 0;font:14px 'JetBrains Mono',monospace}
+.dbcard li{padding:6px 0;border-top:1px solid var(--line)}
+.dbcard li button{min-height:32px;padding:0 10px;font-size:13px;border-width:1px;margin-left:6px}
+.dbcard .f{color:var(--muted);font-size:12.5px;display:block;margin-top:2px;overflow-wrap:anywhere}
+/* test */
+.tnav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.tnav a{width:38px;height:38px;display:grid;place-items:center;border-radius:9px;border:2px solid var(--line);text-decoration:none;color:var(--ink);font:600 14px Inter,sans-serif;background:var(--card)}
+.tnav a.has{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.score{display:flex;gap:24px;align-items:center;flex-wrap:wrap;background:var(--ink);color:var(--bg);border-radius:18px;padding:24px}
+.score .big{font:700 clamp(56px,10vw,96px)/1 'Space Grotesk',sans-serif;color:var(--pink)}
+.rl{list-style:none;padding:0;margin:16px 0;display:grid;gap:6px}
+.rl li{display:flex;gap:10px;background:var(--card);border-radius:10px;padding:10px 14px;border:1px solid var(--line);align-items:baseline}
+.rl li b{flex:none;width:28px}
+.rl .ok{color:var(--ok);font-weight:700;margin-left:auto;flex:none}.rl .no{color:var(--bad);font-weight:700;margin-left:auto;flex:none}
+/* modal + toast */
+.modal{position:fixed;inset:0;background:rgba(2,16,22,.6);display:none;place-items:center;z-index:50;padding:16px}
+.modal.on{display:grid}
+.modal>div{background:var(--card);color:var(--ink);border-radius:18px;padding:24px;max-width:480px;width:100%}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(200%);visibility:hidden;background:var(--ink);color:var(--bg);padding:14px 22px;border-radius:14px;font-weight:600;z-index:60;transition:transform .3s;max-width:calc(100vw - 32px)}
+.toast.on{transform:translateX(-50%) translateY(0);visibility:visible}
+.toast i{color:var(--pink);font-style:normal}
+#loading{padding:60px 16px;text-align:center;font:600 18px 'Space Grotesk',sans-serif}
+.small{font-size:14px;color:var(--muted)}
+@media(max-width:900px){
+ .wrap{grid-template-columns:minmax(0,1fr)}
+ nav.side{position:fixed;inset:0 auto 0 0;width:min(320px,88vw);background:var(--bg);z-index:40;transform:translateX(-105%);transition:transform .25s;max-height:none;top:0;padding-top:20px;box-shadow:0 0 40px rgba(0,0,0,.3)}
+ nav.side.open{transform:none}
+ .navt{display:inline-flex;align-items:center;border-color:#e3f3f8;color:#e3f3f8;min-height:40px}
+ .hero{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+ <button class="navt" id="navt" aria-label="Menu openen">Lessen</button>
+ <div class="brand"><i></i>SQL-oefensessie</div>
+ <div class="stat"><span id="who"></span></div>
+ <div class="stat">Voortgang <b id="pct">0%</b></div>
+ <div class="stat">XP <b id="xp">0</b></div>
+</div><div class="bar"><i id="pbar"></i></div></header>
+<div class="wrap">
+ <nav class="side" id="side" aria-label="Lessen"></nav>
+ <main id="main"><div id="loading">De oefendatabank wordt geladen…</div></main>
+</div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div id="mbox"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>/*__SQLJS__*/</script>
+<script>/*__JSPDF__*/</script>
+<script>var WASM_B64="__WASM_B64__";var DBS=/*__DBS__*/;</script>
+<script>/*__ENGINE__*/</script>
+<script>/*__CONTENT__*/</script>
+<script>
+{
+const KEY = 'sql6bwe.v1';
+let S = { name: '', klas: '', done: {}, code: {}, mc: {}, tries: {}, test: { ans: {}, sub: null } };
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const $ = (s, r = document) => r.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; };
+let dl = null;
+
+/* ---------- helpers ---------- */
+const KW = /\b(SELECT|FROM|WHERE|AND|OR|NOT|LIKE|BETWEEN|AS|USE|ORDER|BY|ASC|DESC|COUNT|AVG|SUM|MIN|MAX|FLOOR|CEILING|ROUND|INSERT|UPDATE|DELETE|CREATE)\b/g;
+function hl(code) {
+  return code.split(/('(?:[^']|'')*'|--[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\/)/).map((p, i) => {
+    if (i % 2) return p.startsWith("'") ? '<span class="str">' + esc(p) + '</span>' : '<span class="cmt">' + esc(p) + '</span>';
+    return esc(p).replace(KW, '<span class="kw">$1</span>').replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="nu">$1</span>');
+  }).join('');
+}
+function fmt(v) {
+  if (v === null || v === undefined) return '<td class="null">NULL</td>';
+  if (typeof v === 'number') return '<td class="n">' + esc(Number.isInteger(v) ? v : +v.toFixed(4)) + '</td>';
+  return '<td>' + esc(v) + '</td>';
+}
+function table(set) {
+  const rows = set.values.slice(0, 200);
+  return '<div class="tw"><table class="rs"><thead><tr>' + set.columns.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>' +
+    rows.map(r => '<tr>' + r.map(fmt).join('') + '</tr>').join('') + '</tbody></table></div>';
+}
+function resultHTML(r) {
+  let h = '';
+  if (r.sets.length) {
+    const s = r.sets[r.sets.length - 1];
+    h += '<div class="res"><div class="meta">Resultatenset: ' + s.values.length + (s.values.length === 1 ? ' rij' : ' rijen') + '</div>' + table(s) + '</div>';
+  } else if (!r.error) h += '<div class="res"><div class="meta">De query leverde 0 rijen op.</div></div>';
+  if (r.error) h += '<div class="err">' + esc(r.error) + '</div>';
+  return h;
+}
+function toast(msg) { const t = $('#toast'); t.innerHTML = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); }
+function modal(html) { $('#mbox').innerHTML = html; $('#modal').classList.add('on'); const b = $('#mbox button'); if (b) b.focus(); }
+function closeModal() { $('#modal').classList.remove('on'); }
+const PRAISE = ['Top!', 'Sterk gedaan!', 'Helemaal juist!', 'Zo doet een data-analist het!', 'Knap werk!', 'Perfect!'];
+const praise = () => PRAISE[Math.floor(Math.random() * PRAISE.length)];
+
+/* runner widget: a textarea with run button */
+function runner(id, sql, opts = {}) {
+  return '<div class="run" data-run="' + id + '"><div class="bar2"><span>' + (opts.label || 'Voorbeeld') + ' · Ctrl+Enter voert uit</span>' +
+    (opts.reset ? '<button data-act="reset">Herstel</button>' : '') +
+    '<button class="pri" data-act="exec">Uitvoeren</button></div>' +
+    '<textarea class="ed" id="ed-' + id + '" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="' + esc(opts.ph || 'Schrijf hier je SQL-query…') + '" rows="' + Math.max(2, (sql.match(/\n/g) || []).length + 1) + '">' + esc(sql) + '</textarea>' +
+    '<div class="out" id="out-' + id + '"></div></div>';
+}
+function grow(t) { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; }
+
+/* ---------- progress ---------- */
+const ALL = [];
+LESSONS.forEach(L => L.ex.forEach((e, i) => ALL.push({ L, e, key: L.id + ':' + i })));
+const xpOf = e => e.type === 'sql' ? 10 : 5;
+function lessonState(L) {
+  const n = L.ex.length, d = L.ex.filter((e, i) => S.done[L.id + ':' + i]).length;
+  return { n, d };
+}
+function updateTop() {
+  const d = ALL.filter(a => S.done[a.key]).length;
+  const pct = Math.round(d / ALL.length * 100);
+  $('#pct').textContent = pct + '%'; $('#pbar').style.width = pct + '%';
+  $('#xp').textContent = ALL.reduce((s, a) => s + (S.done[a.key] && !S.done[a.key].sol ? xpOf(a.e) : 0), 0);
+  $('#who').textContent = S.name ? S.name + (S.klas ? ' · ' + S.klas : '') : '';
+}
+function renderNav(cur) {
+  let h = '<a href="#start" class="' + (cur === 'start' ? 'cur' : '') + '"><span class="ring">▶</span>Start</a><div class="grp">Lessen</div>';
+  LESSONS.forEach((L, i) => {
+    const st = lessonState(L), cls = st.d === st.n ? 'done' : st.d ? 'part' : '';
+    h += '<a href="#les-' + L.id + '" class="' + (cur === 'les-' + L.id ? 'cur' : '') + '"><span class="ring ' + cls + '">' + (st.d === st.n ? '✓' : i + 1) + '</span>' + esc(L.title) + '</a>';
+  });
+  h += '<div class="grp">Afsluiten</div><a href="#databanken" class="' + (cur === 'databanken' ? 'cur' : '') + '"><span class="ring">DB</span>Databanken en zandbak</a>';
+  h += '<a href="#toets" class="' + (cur === 'toets' ? 'cur' : '') + '"><span class="ring ' + (S.test.sub ? 'done' : '') + '">' + (S.test.sub ? '✓' : '★') + '</span>Eindtoets</a>';
+  $('#side').innerHTML = h;
+}
+
+/* ---------- views ---------- */
+function viewStart() {
+  const L0 = LESSONS[0];
+  const demo = "SELECT name, price, stock\nFROM mobilenet.smartphones\nWHERE price < 200;";
+  return '<section class="hero"><div><div class="chap">Informaticawetenschappen · 6 Bedrijfswetenschappen</div><h1>Leer gegevens opvragen met SQL</h1>' +
+    '<p class="lead">Stap voor stap door de leerstof van de cursus SQL: eerst de theorie met een voorbeeld dat je zelf uitvoert, daarna oefen je zelf. Je sluit af met een eindtoets die je als PDF bij je leerkracht indient.</p>' +
+    '<form id="who-f"><label for="nm">Je voor- en achternaam</label><input type="text" id="nm" required value="' + esc(S.name) + '" autocomplete="name">' +
+    '<label for="kl">Je klas</label><input type="text" id="kl" value="' + esc(S.klas || '6BWE') + '">' +
+    '<button class="pri" type="submit">' + (S.name ? 'Verder oefenen' : 'Start de oefensessie') + '</button></form></div>' +
+    '<div>' + runner('demo', demo, { label: 'Probeer meteen: een query op de gsm-winkel', reset: false }) + '</div></section>' +
+    '<div class="steps"><div><b>' + LESSONS.length + '</b>lessen met theorie en uitvoerbare voorbeelden</div><div><b>' + ALL.length + '</b>oefeningen die meteen nagekeken worden</div><div><b>' + TEST.length + '</b>vragen in de eindtoets</div><div><b>4</b>databanken om op te oefenen</div></div>' +
+    '<h3>Zo werkt het</h3><p>Klik op <b>Uitvoeren</b> (of druk Ctrl+Enter) om een query uit te voeren. Bij de oefeningen klik je op <b>Controleer</b>: de pagina vergelijkt jouw resultatenset met het beoogde resultaat. Je voortgang wordt in deze browser bewaard, dus je kan later verdergaan.</p>';
+}
+
+function viewLesson(L) {
+  const idx = LESSONS.indexOf(L);
+  let th = L.theory.replace(/\{\{ex:(\d+)\}\}/g, (m, k) => runner(L.id + '-v' + k, L.examples[k].sql, { label: 'Voorbeeld', reset: true }));
+  let h = '<div class="chap">Les ' + (idx + 1) + ' van ' + LESSONS.length + ' · cursus hoofdstuk ' + esc(L.chap) + '</div><h1>' + esc(L.title) + '</h1><div class="theory">' + th + '</div>';
+  h += '<div class="exhead"><h2>Zelf oefenen</h2><div class="dots" id="dots">' + L.ex.map((e, i) => '<i class="' + (S.done[L.id + ':' + i] ? 'ok' : '') + '"></i>').join('') + '</div></div>';
+  L.ex.forEach((e, i) => { h += exCard(L, e, i); });
+  h += '<div class="pager">' + (idx > 0 ? '<a href="#les-' + LESSONS[idx - 1].id + '"><button>← ' + esc(LESSONS[idx - 1].title) + '</button></a>' : '<span></span>') +
+    (idx < LESSONS.length - 1 ? '<a href="#les-' + LESSONS[idx + 1].id + '"><button class="ink">' + esc(LESSONS[idx + 1].title) + ' →</button></a>' : '<a href="#toets"><button class="pri">Naar de eindtoets →</button></a>') + '</div>';
+  return h;
+}
+function exCard(L, e, i) {
+  const key = L.id + ':' + i, d = S.done[key];
+  let h = '<div class="ex' + (d ? ' solved' : '') + '" id="ex-' + key.replace(':', '-') + '" data-key="' + key + '"><div class="num">Oefening ' + (i + 1) + (e.type === 'sql' ? ' · schrijf zelf SQL <span class="db">' + e.db + '</span>' : ' · meerkeuze') + '</div><p class="q">' + e.q + '</p>';
+  if (e.type === 'mc') {
+    const pick = S.mc[key];
+    h += '<div class="opts">' + e.opts.map((o, k) => {
+      let c = ''; if (pick !== undefined) { if (k === e.a && d) c = 'right'; else if (k === pick && k !== e.a) c = 'wrong'; }
+      return '<button data-mc="' + k + '" class="' + c + '">' + esc(o) + '</button>';
+    }).join('') + '</div><div class="fb ' + (d ? 'ok' : pick !== undefined ? 'no' : '') + '">' + (d ? 'Juist! ' + esc(e.why) : pick !== undefined ? 'Nog niet juist. Probeer opnieuw.' : '') + '</div>';
+  } else {
+    const code = S.code[key] !== undefined ? S.code[key] : '';
+    h += runner('x-' + key.replace(':', '-'), code, { label: 'Jouw query', ph: '-- Schrijf hier je query, bv. SELECT ... FROM ' + e.db + '.tabelnaam;' }).replace('<button class="pri" data-act="exec">Uitvoeren</button>', '<button data-act="exec">Uitvoeren</button><button class="pri" data-act="check">Controleer</button>');
+    h += '<div class="acts"><button data-act="hint">Tip</button><button data-act="want">Beoogd resultaat</button>' + ((S.tries[key] || 0) >= 2 || d ? '<button data-act="sol">Toon oplossing</button>' : '') + '</div>' +
+      '<div class="fb ' + (d ? 'ok' : '') + '" id="fb-' + key.replace(':', '-') + '">' + (d ? (d.sol ? 'Opgelost met de modeloplossing (geen XP).' : 'Correct opgelost.') : '') + '</div><div class="want" id="want-' + key.replace(':', '-') + '"></div>';
+  }
+  return h + '</div>';
+}
+function markDone(L, i, sol) {
+  const key = L.id + ':' + i;
+  if (S.done[key]) return;
+  S.done[key] = { sol: !!sol, t: Date.now() }; save(); updateTop(); renderNav('les-' + L.id);
+  const card = document.getElementById('ex-' + key.replace(':', '-')); if (card) card.classList.add('solved');
+  const dots = $('#dots'); if (dots) dots.children[i].classList.add('ok');
+  const st = lessonState(L);
+  if (st.d === st.n) setTimeout(() => toast('<i>★</i> Les "' + esc(L.title) + '" voltooid!'), 900);
+}
+
+function viewDBs() {
+  let h = '<div class="chap">Naslag</div><h1>Databanken en zandbak</h1><p class="lead">Bekijk welke tabellen en velden er zijn, en probeer vrij queries uit in de zandbak. Er kan niets stukgaan: elke query start van de originele gegevens.</p>';
+  h += runner('sandbox', S.code.sandbox || 'SELECT * FROM zoo.animals;', { label: 'Zandbak' });
+  h += '<div class="dbgrid">';
+  const r = SQLENGINE.run(SQLENGINE.NAMES.map(n => "SELECT '" + n + "' AS db, name FROM " + n + ".sqlite_master WHERE type='table'").join(' UNION ALL ') + ';');
+  const byDb = {}; (r.sets[0] ? r.sets[0].values : []).forEach(([d, t]) => (byDb[d] = byDb[d] || []).push(t));
+  SQLENGINE.NAMES.forEach(n => {
+    const info = DB_INFO[n];
+    h += '<div class="dbcard"><h4>' + esc(n) + '</h4><div class="small">' + esc(info.about) + '</div><ul>' + (byDb[n] || []).map(t => {
+      const cols = SQLENGINE.run('SELECT name FROM pragma_table_info(\'' + t + '\', \'' + n + '\');');
+      const f = cols.sets[0] ? cols.sets[0].values.map(v => v[0]).join(', ') : '';
+      return '<li>' + esc(t) + (info.tables[t] ? ' <span class="small">(' + esc(info.tables[t]) + ')</span>' : '') + '<button data-peek="' + esc(n + '.' + t) + '">Bekijk</button><span class="f">' + esc(f) + '</span></li>';
+    }).join('') + '</ul></div>';
+  });
+  return h + '</div>';
+}
+
+function viewTest() {
+  if (!S.name) return '<div class="chap">Eindtoets</div><h1>Eerst je naam</h1><p class="lead">Vul op de startpagina je naam en klas in. Die komen op je toetsresultaat.</p><a href="#start"><button class="pri">Naar de startpagina</button></a>';
+  if (S.test.sub) return viewResult();
+  const maxP = TEST.reduce((s, q) => s + q.p, 0);
+  let h = '<div class="chap">Eindtoets · alle leerstof</div><h1>Eindtoets SQL</h1>' +
+    '<p class="lead">' + TEST.length + ' vragen, samen ' + maxP + ' punten. De SQL-vragen gebruiken een nieuwe databank: <code>rising_sun</code>, een hotel. Bekijk de tabellen eerst bij <a href="#databanken">Databanken</a>.</p>' +
+    '<div class="tip">Met <b>Test query</b> zie je wat je query oplevert, maar je krijgt geen verbetering. Je kan maar één keer indienen. Daarna wordt je resultaat automatisch als PDF gedownload: dien dat bestand in bij je leerkracht.</div>' +
+    '<div class="tnav" id="tnav">' + TEST.map((q, i) => '<a href="#toets" data-jump="' + i + '" class="' + (S.test.ans[i] !== undefined && S.test.ans[i] !== '' ? 'has' : '') + '">' + (i + 1) + '</a>').join('') + '</div>';
+  TEST.forEach((q, i) => {
+    h += '<div class="ex" id="tq-' + i + '" data-t="' + i + '"><div class="num">Vraag ' + (i + 1) + ' · ' + q.p + (q.p === 1 ? ' punt' : ' punten') + (q.type === 'sql' ? ' <span class="db">' + q.db + '</span>' : '') + '</div><p class="q">' + q.q + '</p>';
+    if (q.type === 'mc') h += '<div class="opts">' + q.opts.map((o, k) => '<button data-tmc="' + k + '" class="' + (S.test.ans[i] === k ? 'sel' : '') + '" aria-pressed="' + (S.test.ans[i] === k) + '">' + esc(o) + '</button>').join('') + '</div>';
+    else h += runner('t-' + i, S.test.ans[i] || '', { label: 'Jouw antwoord', ph: '-- Schrijf hier je query' }).replace('Uitvoeren</button>', 'Test query</button>');
+    h += '</div>';
+  });
+  h += '<div class="pager"><span class="small" id="tcount"></span><button class="pri" id="submit">Toets indienen</button></div>';
+  return h;
+}
+function grade() {
+  return TEST.map((q, i) => {
+    const a = S.test.ans[i];
+    if (a === undefined || a === '') return { ok: false, pts: 0, empty: true };
+    if (q.type === 'mc') return { ok: a === q.a, pts: a === q.a ? q.p : 0 };
+    const c = SQLENGINE.check(q, a);
+    return { ok: c.ok, pts: c.ok ? q.p : 0, msg: c.ok ? '' : c.msg };
+  });
+}
+function viewResult() {
+  const sub = S.test.sub, maxP = TEST.reduce((s, q) => s + q.p, 0);
+  const when = new Date(sub.t);
+  let h = '<div class="chap">Eindtoets ingediend</div><h1>Goed gedaan, ' + esc(S.name.split(' ')[0]) + '!</h1>' +
+    '<div class="score"><div class="big">' + sub.score + '/' + maxP + '</div><div><b style="font-size:20px">' + Math.round(sub.score / maxP * 100) + '%</b><br>Ingediend op ' + esc(when.toLocaleString('nl-BE')) + '<br>' + esc(S.name) + ' · ' + esc(S.klas) + '</div></div>' +
+    '<p>Je toetsresultaat werd als PDF gedownload. Dien dat bestand in bij je leerkracht (bv. in de uploadmap op Smartschool). Vind je het bestand niet terug, klik dan hieronder op <b>Download opnieuw</b>.</p>' +
+    '<div class="acts"><button class="pri" id="redl">Download opnieuw (PDF)</button><button id="copyres">Kopieer resultaat als tekst</button></div><div class="fb" id="dlmsg"></div>' +
+    '<ul class="rl">' + TEST.map((q, i) => '<li><b>' + (i + 1) + '</b><span>' + esc(strip(q.q)) + '</span><span class="' + (sub.res[i].ok ? 'ok' : 'no') + '">' + (sub.res[i].ok ? '✓ ' : '✗ ') + sub.res[i].pts + '/' + q.p + '</span></li>').join('') + '</ul>';
+  return h;
+}
+
+/* ---------- PDF ---------- */
+function pdfText(s) { return String(s).replace(/[–—]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/…/g, '...').replace(/×/g, 'x').replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g, '?'); }
+function makePDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const sub = S.test.sub, maxP = TEST.reduce((s, q) => s + q.p, 0);
+  const W = 210, M = 16; let y = 0;
+  const pink = [255, 46, 126], ink = [6, 34, 46];
+  const newPage = () => { doc.addPage(); y = 18; };
+  const need = h => { if (y + h > 282) newPage(); };
+  doc.setFillColor(...ink); doc.rect(0, 0, W, 38, 'F');
+  doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(20);
+  doc.text('Eindtoets SQL', M, 17);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(11);
+  doc.text('Informaticawetenschappen - 6 Bedrijfswetenschappen', M, 25);
+  doc.text(pdfText('Ingediend op ' + new Date(sub.t).toLocaleString('nl-BE')), M, 31);
+  doc.setTextColor(...pink); doc.setFont('helvetica', 'bold'); doc.setFontSize(26);
+  doc.text(sub.score + ' / ' + maxP, W - M, 20, { align: 'right' });
+  doc.setFontSize(12); doc.text(Math.round(sub.score / maxP * 100) + '%', W - M, 29, { align: 'right' });
+  y = 50; doc.setTextColor(...ink);
+  doc.setFontSize(12); doc.setFont('helvetica', 'bold'); doc.text('Naam:', M, y); doc.setFont('helvetica', 'normal'); doc.text(pdfText(S.name), M + 20, y);
+  doc.setFont('helvetica', 'bold'); doc.text('Klas:', 120, y); doc.setFont('helvetica', 'normal'); doc.text(pdfText(S.klas || '-'), 135, y);
+  y += 7;
+  const dn = ALL.filter(a => S.done[a.key]).length, own = ALL.filter(a => S.done[a.key] && !S.done[a.key].sol).length;
+  const ld = LESSONS.filter(L => { const s = lessonState(L); return s.d === s.n; }).length;
+  doc.setFontSize(10); doc.setTextColor(70, 90, 100);
+  doc.text(pdfText('Oefensessie: ' + dn + ' van ' + ALL.length + ' oefeningen opgelost (' + own + ' zelfstandig), ' + ld + ' van ' + LESSONS.length + ' lessen volledig afgewerkt.'), M, y);
+  y += 4; doc.setDrawColor(...pink); doc.setLineWidth(.8); doc.line(M, y, W - M, y); y += 8;
+  TEST.forEach((q, i) => {
+    const r = sub.res[i], a = S.test.ans[i];
+    const qLines = doc.setFont('helvetica', 'bold').setFontSize(11).splitTextToSize(pdfText((i + 1) + '. ' + strip(q.q)), W - 2 * M - 30);
+    need(qLines.length * 5 + 16);
+    doc.setTextColor(...ink); doc.text(qLines, M, y);
+    doc.setTextColor(...(r.ok ? [11, 122, 75] : [179, 38, 30]));
+    doc.text((r.ok ? 'Juist ' : 'Fout ') + r.pts + '/' + q.p, W - M, y, { align: 'right' });
+    y += qLines.length * 5 + 1;
+    doc.setTextColor(40, 60, 70);
+    if (q.type === 'mc') {
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+      const l = doc.splitTextToSize(pdfText('Antwoord: ' + (a === undefined ? '(niet beantwoord)' : q.opts[a])), W - 2 * M - 4);
+      need(l.length * 4.6); doc.text(l, M + 4, y); y += l.length * 4.6;
+    } else {
+      doc.setFont('courier', 'normal'); doc.setFontSize(9.5);
+      const src = (a && a.trim()) ? a.trim() : '(niet beantwoord)';
+      const l = doc.splitTextToSize(pdfText(src), W - 2 * M - 10);
+      l.forEach(line => { need(4.4); doc.setFillColor(238, 248, 251); doc.rect(M + 2, y - 3.3, W - 2 * M - 4, 4.4, 'F'); doc.text(line, M + 4, y); y += 4.4; });
+      if (!r.ok && r.msg) { doc.setFont('helvetica', 'italic'); doc.setFontSize(9); const m = doc.splitTextToSize(pdfText('Opmerking: ' + r.msg), W - 2 * M - 4); need(m.length * 4.2 + 1); y += 1; doc.text(m, M + 4, y); y += m.length * 4.2; }
+    }
+    y += 6;
+  });
+  const n = doc.getNumberOfPages();
+  for (let p = 1; p <= n; p++) { doc.setPage(p); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(120, 140, 150); doc.text(pdfText('SQL-oefensessie 6BWE - ' + S.name + ' - pagina ' + p + '/' + n), W / 2, 291, { align: 'center' }); }
+  return doc;
+}
+function fileName() {
+  const d = new Date(S.test.sub.t), pad = x => String(x).padStart(2, '0');
+  return 'Toets_SQL_' + S.name.trim().replace(/[^A-Za-z0-9À-ÿ]+/g, '_') + '_' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.pdf';
+}
+async function download() {
+  const doc = makePDF(), name = fileName(), msg = $('#dlmsg');
+  const say = (t, c) => { if (msg) { msg.className = 'fb ' + c; msg.textContent = t; } };
+  if (dl) {
+    try { await dl.save({ filename: name, data: doc.output('blob') }); say('Het bestand ' + name + ' werd gedownload.', 'ok'); return; }
+    catch (e) { if (e && e.code === 'declined') { say('Download geannuleerd. Klik op Download opnieuw.', 'no'); return; } }
+  }
+  try {
+    const url = URL.createObjectURL(doc.output('blob')), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    say('Het bestand ' + name + ' werd gedownload. Lukt het niet? Kopieer dan het resultaat als tekst of maak een screenshot.', 'info');
+  } catch (e) { say('Downloaden lukt niet in dit venster. Kopieer het resultaat als tekst of maak een screenshot.', 'no'); }
+}
+function resultText() {
+  const sub = S.test.sub, maxP = TEST.reduce((s, q) => s + q.p, 0);
+  return 'Eindtoets SQL - ' + S.name + ' (' + S.klas + ')\nIngediend: ' + new Date(sub.t).toLocaleString('nl-BE') + '\nScore: ' + sub.score + '/' + maxP + '\n\n' +
+    TEST.map((q, i) => (i + 1) + '. ' + strip(q.q) + '\n   ' + (q.type === 'mc' ? (S.test.ans[i] === undefined ? '(niet beantwoord)' : q.opts[S.test.ans[i]]) : (S.test.ans[i] || '(niet beantwoord)').trim()) + '\n   ' + (sub.res[i].ok ? 'Juist' : 'Fout') + ' ' + sub.res[i].pts + '/' + q.p).join('\n\n');
+}
+
+/* ---------- router ---------- */
+function route() {
+  let h = location.hash.slice(1) || 'start';
+  if (!S.name && h !== 'start' && h !== 'databanken') h = h.startsWith('les-') ? h : h;
+  const main = $('#main');
+  let L = null;
+  if (h.startsWith('les-')) L = LESSONS.find(x => 'les-' + x.id === h);
+  if (h.startsWith('les-') && !L) h = 'start';
+  main.innerHTML = L ? viewLesson(L) : h === 'databanken' ? viewDBs() : h === 'toets' ? viewTest() : viewStart();
+  renderNav(L ? h : (h === 'databanken' || h === 'toets') ? h : 'start');
+  $('#side').classList.remove('open');
+  main.querySelectorAll('.syntax pre').forEach(p => { p.innerHTML = hl(p.textContent); });
+  main.querySelectorAll('textarea.ed').forEach(grow);
+  if (h === 'start') { const r = $('[data-run="demo"]'); if (r) execRun(r); }
+  if (h === 'toets') countAns();
+  window.scrollTo(0, 0);
+}
+function countAns() { const n = TEST.filter((q, i) => S.test.ans[i] !== undefined && S.test.ans[i] !== '').length; const c = $('#tcount'); if (c) c.textContent = n + ' van ' + TEST.length + ' vragen beantwoord'; }
+
+/* ---------- events ---------- */
+function execRun(box) {
+  const ta = box.querySelector('textarea'), out = box.querySelector('.out');
+  out.innerHTML = resultHTML(SQLENGINE.run(ta.value));
+}
+function exFromKey(key) { const [lid, i] = key.split(':'); const L = LESSONS.find(x => x.id === lid); return { L, e: L.ex[+i], i: +i }; }
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('button,a'); if (!t) return;
+  if (t.id === 'navt') { $('#side').classList.toggle('open'); return; }
+  const box = t.closest('.run');
+  const act = t.dataset.act;
+  if (box && act === 'exec') { execRun(box); return; }
+  if (box && act === 'reset') {
+    const id = box.dataset.run, m = id.match(/^(.+)-v(\d+)$/), L = LESSONS.find(x => x.id === m[1]);
+    const ta = box.querySelector('textarea'); ta.value = L.examples[+m[2]].sql; grow(ta); box.querySelector('.out').innerHTML = ''; return;
+  }
+  const card = t.closest('.ex[data-key]');
+  if (card) {
+    const key = card.dataset.key, { L, e, i } = exFromKey(key), k2 = key.replace(':', '-');
+    if (t.dataset.mc !== undefined) {
+      if (S.done[key]) return;
+      const k = +t.dataset.mc; S.mc[key] = k; save();
+      const fb = card.querySelector('.fb');
+      card.querySelectorAll('.opts button').forEach(b => b.classList.remove('wrong', 'right'));
+      if (k === e.a) { t.classList.add('right'); fb.className = 'fb ok'; fb.textContent = praise() + ' ' + e.why; markDone(L, i); }
+      else { t.classList.add('wrong'); fb.className = 'fb no'; fb.textContent = 'Nog niet juist. Lees de theorie hierboven nog eens en probeer opnieuw.'; }
+      return;
+    }
+    const fb = document.getElementById('fb-' + k2), ta = card.querySelector('textarea');
+    if (act === 'check') {
+      const c = SQLENGINE.check(e, ta.value);
+      card.querySelector('.out').innerHTML = resultHTML(c.res);
+      if (c.ok) { fb.className = 'fb ok'; fb.textContent = praise() + ' ' + c.msg + (S.done[key] ? '' : ' +' + xpOf(e) + ' XP'); markDone(L, i); }
+      else {
+        S.tries[key] = (S.tries[key] || 0) + 1; save();
+        fb.className = 'fb no'; fb.textContent = c.msg;
+        if (S.tries[key] >= 2 && !card.querySelector('[data-act="sol"]')) card.querySelector('.acts').insertAdjacentHTML('beforeend', '<button data-act="sol">Toon oplossing</button>');
+      }
+      return;
+    }
+    if (act === 'hint') { fb.className = 'fb info'; fb.textContent = 'Tip: ' + e.hint; return; }
+    if (act === 'want') {
+      const w = document.getElementById('want-' + k2);
+      if (w.innerHTML) { w.innerHTML = ''; return; }
+      const r = SQLENGINE.run(e.sol); w.innerHTML = '<b>Beoogd resultaat' + (e.ordered ? ' (in deze volgorde)' : '') + '</b>' + table(r.sets[r.sets.length - 1]); return;
+    }
+    if (act === 'sol') {
+      ta.value = e.sol; grow(ta); S.code[key] = e.sol; save();
+      fb.className = 'fb info'; fb.textContent = 'Dit is de modeloplossing. Lees ze goed, voer ze uit en probeer te begrijpen waarom ze werkt.' + (S.done[key] ? '' : ' Je krijgt voor deze oefening geen XP.');
+      if (!S.done[key]) markDone(L, i, true);
+      execRun(card.querySelector('.run')); return;
+    }
+  }
+  const tq = t.closest('.ex[data-t]');
+  if (tq && t.dataset.tmc !== undefined) {
+    const i = +tq.dataset.t; S.test.ans[i] = +t.dataset.tmc; save();
+    tq.querySelectorAll('.opts button').forEach(b => { b.classList.toggle('sel', b === t); b.setAttribute('aria-pressed', b === t); });
+    $('#tnav').children[i].classList.add('has'); countAns(); return;
+  }
+  if (t.dataset.jump !== undefined) { ev.preventDefault(); document.getElementById('tq-' + t.dataset.jump).scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (t.dataset.peek) { const ta = $('#ed-sandbox'); ta.value = 'SELECT * FROM ' + t.dataset.peek + ';'; grow(ta); execRun(ta.closest('.run')); ta.closest('.run').scrollIntoView({ behavior: 'smooth' }); return; }
+  if (t.id === 'submit') {
+    const n = TEST.filter((q, i) => S.test.ans[i] !== undefined && S.test.ans[i] !== '').length;
+    modal('<h3 style="margin-top:0">Toets indienen?</h3><p>Je beantwoordde ' + n + ' van de ' + TEST.length + ' vragen. Na het indienen kan je niets meer aanpassen. Je resultaat wordt meteen als PDF gedownload.</p><div class="acts"><button class="pri" id="confirm">Ja, indienen</button><button id="cancel">Nog even nakijken</button></div>');
+    return;
+  }
+  if (t.id === 'cancel') { closeModal(); return; }
+  if (t.id === 'confirm') {
+    const res = grade();
+    S.test.sub = { t: Date.now(), res, score: res.reduce((s, r) => s + r.pts, 0) }; save();
+    closeModal(); route(); download(); return;
+  }
+  if (t.id === 'redl') { download(); return; }
+  if (t.id === 'copyres') { navigator.clipboard.writeText(resultText()).then(() => toast('Resultaat gekopieerd')).catch(() => toast('Kopiëren lukt niet in dit venster')); return; }
+});
+document.addEventListener('input', ev => {
+  const ta = ev.target; if (!ta.matches('textarea.ed')) return;
+  grow(ta);
+  const card = ta.closest('.ex[data-key]'); if (card) { S.code[card.dataset.key] = ta.value; save(); return; }
+  const tq = ta.closest('.ex[data-t]'); if (tq) { const i = +tq.dataset.t; S.test.ans[i] = ta.value; save(); $('#tnav').children[i].classList.toggle('has', ta.value.trim() !== ''); countAns(); return; }
+  if (ta.id === 'ed-sandbox') { S.code.sandbox = ta.value; save(); }
+});
+document.addEventListener('keydown', ev => {
+  const ta = ev.target;
+  if (ev.key === 'Escape') { closeModal(); $('#side').classList.remove('open'); }
+  if (!ta.matches || !ta.matches('textarea.ed')) return;
+  if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); execRun(ta.closest('.run')); }
+  if (ev.key === 'Tab' && !ev.shiftKey) { ev.preventDefault(); const s = ta.selectionStart; ta.setRangeText('  ', s, ta.selectionEnd, 'end'); }
+});
+document.addEventListener('submit', ev => {
+  if (ev.target.id !== 'who-f') return;
+  ev.preventDefault();
+  const nm = $('#nm').value.trim(); if (!nm) return;
+  S.name = nm; S.klas = $('#kl').value.trim(); save(); updateTop();
+  location.hash = '#les-' + (LESSONS.find(L => lessonState(L).d < lessonState(L).n) || LESSONS[0]).id;
+});
+$('#modal').addEventListener('click', ev => { if (ev.target.id === 'modal') closeModal(); });
+window.addEventListener('hashchange', route);
+
+/* ---------- boot ---------- */
+(async () => {
+  try {
+    const bin = Uint8Array.from(atob(WASM_B64), c => c.charCodeAt(0));
+    const SQL = await initSqlJs({ wasmBinary: bin });
+    SQLENGINE.init(SQL, DBS);
+    updateTop(); route();
+  } catch (e) {
+    $('#main').innerHTML = '<div class="err">De oefendatabank kon niet geladen worden in deze browser. Probeer een recente versie van Chrome, Edge, Firefox of Safari.</div>';
+  }
+  try { if (window.claude && window.claude.use) dl = await window.claude.use('downloads'); } catch (e) { dl = null; }
+})();
+}
+</script>
+</body>
+</html>
