@@ -1462,6 +1462,7 @@ function viewDBs() {
 function viewTest() {
   if (!S.name) return '<div class="chap">Eindtoets</div><h1>Eerst je naam</h1><p class="lead">Vul op de startpagina je naam en klas in. Die komen op je toetsresultaat.</p><a href="#start"><button class="pri">Naar de startpagina</button></a>';
   if (S.test.sub) return viewResult();
+  if (!S.test.start) { S.test.start = S.test.last = Date.now(); save(); }
   const maxP = TEST.reduce((s, q) => s + q.p, 0);
   let h = '<div class="chap">Eindtoets · alle leerstof</div><h1>Eindtoets SQL</h1>' +
     '<p class="lead">' + TEST.length + ' vragen, samen ' + maxP + ' punten. De SQL-vragen gebruiken een nieuwe databank: <code>rising_sun</code>, een hotel. Bekijk de tabellen eerst bij <a href="#databanken">Databanken</a>.</p>' +
@@ -1517,7 +1518,7 @@ function makePDF() {
   doc.text('Eindtoets SQL', M, 17);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(11);
   doc.text('Informaticawetenschappen - 6 Bedrijfswetenschappen', M, 25);
-  doc.text(pdfText('Ingediend op ' + new Date(sub.t).toLocaleString('nl-BE')), M, 31);
+  doc.text(pdfText('Ingediend op ' + new Date(sub.t).toLocaleString('nl-BE') + (S.test.start ? ' - gestart om ' + clock(S.test.start) + ', totale duur ' + dur(sub.t - S.test.start) : '')), M, 31);
   doc.setTextColor(...pink); doc.setFont('helvetica', 'bold'); doc.setFontSize(26);
   doc.text(sub.score + ' / ' + maxP, W - M, 20, { align: 'right' });
   doc.setFontSize(12); doc.text(Math.round(sub.score / maxP * 100) + '%', W - M, 29, { align: 'right' });
@@ -1538,6 +1539,8 @@ function makePDF() {
     doc.setTextColor(...(r.ok ? [11, 122, 75] : [179, 38, 30]));
     doc.text((r.ok ? 'Juist ' : 'Fout ') + r.pts + '/' + q.p, W - M, y, { align: 'right' });
     y += qLines.length * 5 + 1;
+    { const tm = (S.test.tm || {})[i]; doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(110, 130, 140);
+      need(4.5); doc.text(pdfText(tm ? 'Tijd aan deze vraag: ' + dur(tm.w) + ' (eerste invoer ' + clock(tm.a) + ', laatste wijziging ' + clock(tm.b) + ')' : 'Tijd aan deze vraag: geen invoer'), M + 4, y); y += 4.6; }
     doc.setTextColor(40, 60, 70);
     if (q.type === 'mc') {
       doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
@@ -1612,6 +1615,18 @@ function route() {
   if (h === 'toets') countAns();
   window.scrollTo(0, 0);
 }
+/* tijd per vraag: werktijd = som van de pauzes tussen activiteiten (max 2 min), toegekend aan de vraag waar de activiteit gebeurt */
+function track(i) {
+  if (S.test.sub) return;
+  const now = Date.now(), T = S.test.tm = S.test.tm || {};
+  if (!S.test.start) S.test.start = now;
+  const q = T[i] = T[i] || { a: now, b: now, w: 0 };
+  const gap = S.test.last ? now - S.test.last : 0;
+  if (gap > 0 && gap <= 120000) q.w += gap;
+  q.b = now; S.test.last = now; save();
+}
+const dur = ms => { const s = Math.round(ms / 1000), m = Math.floor(s / 60); return (m ? m + ' min ' : '') + (s % 60) + ' s'; };
+const clock = t => new Date(t).toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 function countAns() { const n = TEST.filter((q, i) => S.test.ans[i] !== undefined && S.test.ans[i] !== '').length; const c = $('#tcount'); if (c) c.textContent = n + ' van ' + TEST.length + ' vragen beantwoord'; }
 
 /* ---------- events ---------- */
@@ -1669,7 +1684,7 @@ document.addEventListener('click', ev => {
   }
   const tq = t.closest('.ex[data-t]');
   if (tq && t.dataset.tmc !== undefined) {
-    const i = +tq.dataset.t; S.test.ans[i] = +t.dataset.tmc; save();
+    const i = +tq.dataset.t; S.test.ans[i] = +t.dataset.tmc; track(i); save();
     tq.querySelectorAll('.opts button').forEach(b => { b.classList.toggle('sel', b === t); b.setAttribute('aria-pressed', b === t); });
     $('#tnav').children[i].classList.add('has'); countAns(); return;
   }
@@ -1701,9 +1716,10 @@ document.addEventListener('input', ev => {
   const ta = ev.target; if (!ta.matches('textarea.ed')) return;
   grow(ta);
   const card = ta.closest('.ex[data-key]'); if (card) { S.code[card.dataset.key] = ta.value; save(); return; }
-  const tq = ta.closest('.ex[data-t]'); if (tq) { const i = +tq.dataset.t; S.test.ans[i] = ta.value; save(); $('#tnav').children[i].classList.toggle('has', ta.value.trim() !== ''); countAns(); return; }
+  const tq = ta.closest('.ex[data-t]'); if (tq) { const i = +tq.dataset.t; S.test.ans[i] = ta.value; track(i); save(); $('#tnav').children[i].classList.toggle('has', ta.value.trim() !== ''); countAns(); return; }
   if (ta.id === 'ed-sandbox') { S.code.sandbox = ta.value; save(); }
 });
+document.addEventListener('focusin', ev => { const tq = ev.target.closest && ev.target.closest('.ex[data-t]'); if (tq && ev.target.matches('textarea')) track(+tq.dataset.t); });
 document.addEventListener('keydown', ev => {
   const ta = ev.target;
   if (ev.key === 'Escape') { closeModal(); $('#side').classList.remove('open'); }
