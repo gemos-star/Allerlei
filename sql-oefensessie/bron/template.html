@@ -142,10 +142,13 @@ table.rs td.n{text-align:right}table.rs td.null{color:var(--muted);font-style:it
 .k{display:inline-block;font:700 10px Inter,sans-serif;background:#ffd27a;color:#06222e;border-radius:4px;padding:1px 4px}
 .k.fk{background:#9fe3b8}
 .erd svg.cn{flex:none;width:56px;height:30px;color:var(--ink)}
-.erd .xt{display:flex;justify-content:center;margin-top:0}
+.erd .row.g{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr) 56px minmax(0,1fr);align-items:center;justify-items:center}
+.erd .row.g>.ent{width:100%}
+.erd .row.g>.xt{grid-column:3;display:flex;justify-content:center}.erd .row.g>.ent:last-child{grid-column:3}
+.erd .xt span{display:none;font-size:13px;color:var(--muted)}
 .erd .xt svg.cn{transform:rotate(90deg);margin:10px 0}
 .erd p{margin:12px 0 0;font-size:15px;color:var(--muted)}
-.erd{container-type:inline-size}@container (max-width:800px){.erd .row{flex-direction:column;align-items:center}.erd .ent{width:100%;max-width:420px;flex:none}.erd .row svg.cn{transform:rotate(90deg);margin:10px auto}}
+.erd{container-type:inline-size}@container (max-width:800px){.erd .row,.erd .row.g{display:flex;flex-direction:column;align-items:center}.erd .xt{flex-direction:column}.erd .xt span{display:block}.erd .ent{width:100%;max-width:420px;flex:none}.erd .row svg.cn{transform:rotate(90deg);margin:10px auto}}
 /* modal + toast */
 .modal{position:fixed;inset:0;background:rgba(2,16,22,.6);display:none;place-items:center;z-index:50;padding:16px}
 .modal.on{display:grid}
@@ -236,9 +239,9 @@ function erd(db) {
   /* streepje = kant van één, kraaienpoot = kant van meerdere */
   const cn = manyRight => '<svg class="cn" viewBox="0 0 56 30" aria-hidden="true"><g stroke="currentColor" stroke-width="2" fill="none"><line x1="0" y1="15" x2="56" y2="15"/>' +
     (manyRight ? '<line x1="8" y1="7" x2="8" y2="23"/><path d="M42 15 L56 6 M42 15 L56 24"/>' : '<line x1="48" y1="7" x2="48" y2="23"/><path d="M14 15 L0 6 M14 15 L0 24"/>') + '</g></svg>';
-  return '<figure class="erd" role="img" aria-label="ERD van de databank ' + db + '"><figcaption>ERD databank ' + esc(db) + '</figcaption><div class="row">' +
-    box(E.l) + cn(true) + box(E.m, true) + cn(false) + box(E.r) + '</div>' +
-    (E.x ? '<div class="xt">' + cn(false) + '</div><div class="row">' + box(E.x) + '</div>' : '') + '<p>' + esc(E.txt) + '</p></figure>';
+  return '<figure class="erd" role="img" aria-label="ERD van de databank ' + db + '"><figcaption>ERD databank ' + esc(db) + '</figcaption><div class="row' + (E.x ? ' g' : '') + '">' +
+    box(E.l) + cn(true) + box(E.m, true) + cn(false) + box(E.r) +
+    (E.x ? '<div class="xt">' + cn(false) + '<span>' + esc(E.m) + ' verwijst ook naar ' + esc(E.x) + '</span></div>' + box(E.x) : '') + '</div><p>' + esc(E.txt) + '</p></figure>';
 }
 /* runner widget: a textarea with run button */
 function runner(id, sql, opts = {}) {
@@ -350,7 +353,7 @@ function viewTest() {
   const maxP = TEST.reduce((s, q) => s + q.p, 0);
   let h = '<div class="chap">Eindtoets · alle leerstof</div><h1>Eindtoets SQL</h1>' +
     '<p class="lead">' + TEST.length + ' vragen, samen ' + maxP + ' punten. De SQL-vragen gebruiken een nieuwe databank: <code>rising_sun</code>, een hotel. Bekijk de tabellen eerst bij <a href="#databanken">Databanken</a>.</p>' +
-    '<div class="tip">Met <b>Test query</b> zie je wat je query oplevert, maar je krijgt geen verbetering. Je kan maar één keer indienen. Daarna wordt je resultaat automatisch als PDF gedownload: dien dat bestand in bij je leerkracht.</div>' +
+    erd('rising_sun') + '<div class="tip">Met <b>Test query</b> zie je wat je query oplevert, maar je krijgt geen verbetering. Je kan maar één keer indienen. Daarna wordt je resultaat automatisch als PDF gedownload: dien dat bestand in bij je leerkracht.</div>' +
     '<div class="tnav" id="tnav">' + TEST.map((q, i) => '<a href="#toets" data-jump="' + i + '" class="' + (S.test.ans[i] !== undefined && S.test.ans[i] !== '' ? 'has' : '') + '">' + (i + 1) + '</a>').join('') + '</div>';
   TEST.forEach((q, i) => {
     h += '<div class="ex" id="tq-' + i + '" data-t="' + i + '"><div class="num">Vraag ' + (i + 1) + ' · ' + q.p + (q.p === 1 ? ' punt' : ' punten') + (q.type === 'sql' ? ' <span class="db">' + q.db + '</span>' : '') + '</div><p class="q">' + q.q + '</p>';
