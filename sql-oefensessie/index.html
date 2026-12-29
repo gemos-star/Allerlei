@@ -1519,7 +1519,7 @@ function viewResult() {
   let h = '<div class="chap">Eindtoets ingediend</div><h1>Goed gedaan, ' + esc(S.name.split(' ')[0]) + '!</h1>' +
     '<div class="score"><div class="big">' + sub.score + '/' + maxP + '</div><div><b style="font-size:20px">' + Math.round(sub.score / maxP * 100) + '%</b><br>Ingediend op ' + esc(when.toLocaleString('nl-BE')) + '<br>' + esc(S.name) + ' · ' + esc(S.klas) + '<br>Poging ' + (S.test.attempts || 1) + '</div></div>' +
     '<p>Je toetsresultaat werd als PDF gedownload. Dien dat bestand in bij je leerkracht (bv. in de uploadmap op Smartschool). Vind je het bestand niet terug, klik dan hieronder op <b>Download opnieuw</b>.</p>' +
-    '<div class="acts"><button class="pri" id="redl">Download opnieuw (PDF)</button><button id="copyres">Kopieer resultaat als tekst</button>' + (S.test.dlOk ? retryBtn : '') + '</div><div class="fb" id="dlmsg"></div>' +
+    '<div class="acts"><button class="pri" id="redl">Download opnieuw (PDF)</button>' + (S.test.dlOk ? retryBtn : '') + '</div><div class="fb" id="dlmsg"></div>' +
     '<ul class="rl">' + TEST.map((q, i) => '<li><b>' + (i + 1) + '</b><span>' + esc(strip(q.q)) + '</span><span class="' + (sub.res[i].ok ? 'ok' : 'no') + '">' + (sub.res[i].ok ? '✓ ' : '✗ ') + sub.res[i].pts + '/' + q.p + '</span></li>').join('') + '</ul>';
   return h;
 }
@@ -1618,14 +1618,9 @@ async function download() {
     const url = URL.createObjectURL(doc.output('blob')), a = document.createElement('a');
     a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    say('Het bestand ' + name + ' werd gedownload. Lukt het niet? Kopieer dan het resultaat als tekst of maak een screenshot.', 'info');
+    say('Het bestand ' + name + ' werd gedownload. Lukt het niet? Klik op Download opnieuw of vraag je leerkracht om hulp.', 'info');
     showRetry();
-  } catch (e) { say('Downloaden lukt niet in dit venster. Kopieer het resultaat als tekst of maak een screenshot.', 'no'); }
-}
-function resultText() {
-  const sub = S.test.sub, maxP = TEST.reduce((s, q) => s + q.p, 0);
-  return 'Eindtoets SQL - ' + S.name + ' (' + S.klas + ') - poging ' + (S.test.attempts || 1) + '\nIngediend: ' + new Date(sub.t).toLocaleString('nl-BE') + '\nScore: ' + sub.score + '/' + maxP + '\n\n' +
-    TEST.map((q, i) => (i + 1) + '. ' + strip(q.q) + '\n   ' + (q.type === 'mc' ? (S.test.ans[i] === undefined ? '(niet beantwoord)' : q.opts[S.test.ans[i]]) : (S.test.ans[i] || '(niet beantwoord)').trim()) + '\n   ' + (sub.res[i].ok ? 'Juist' : 'Fout') + ' ' + sub.res[i].pts + '/' + q.p).join('\n\n');
+  } catch (e) { say('Downloaden lukt niet in dit venster. Vraag je leerkracht om hulp.', 'no'); }
 }
 
 /* ---------- router ---------- */
@@ -1768,7 +1763,6 @@ document.addEventListener('click', ev => {
     S.test = { ans: {}, sub: null, attempts: (S.test.attempts || 1) + 1 }; save();
     closeModal(); route(); toast('De toets is gewist. Succes!'); return;
   }
-  if (t.id === 'copyres') { navigator.clipboard.writeText(resultText()).then(() => toast('Resultaat gekopieerd')).catch(() => toast('Kopiëren lukt niet in dit venster')); return; }
 });
 document.addEventListener('input', ev => {
   const ta = ev.target; if (!ta.matches('textarea.ed')) return;
