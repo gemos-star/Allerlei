@@ -1,7 +1,7 @@
 /* SQL-engine: MySQL-achtig gedrag bovenop sql.js (SQLite) */
 var SQLENGINE = (function () {
   var SQL = null, DBS = null;
-  var NAMES = ['cvo_volt', 'zoo', 'mobilenet', 'rising_sun'];
+  var NAMES = ['course_center', 'zoo', 'mobilenet', 'rising_sun'];
 
   function init(sqlLib, dbs) { SQL = sqlLib; DBS = dbs; }
 
@@ -40,7 +40,10 @@ var SQLENGINE = (function () {
       out += c; i++;
     }
     push();
-    return stmts.map(function (s) { return s.trim(); });
+    /* oude databanknaam cvo_volt blijft werken */
+    return stmts.map(function (s) {
+      return s.split(/('(?:[^']|'')*')/).map(function (p, k) { return k % 2 ? p : p.replace(/\bcvo_volt\b/gi, 'course_center'); }).join('').trim();
+    });
   }
 
   function hasComment(sql, kind) {

@@ -30,8 +30,8 @@ var LESSONS = [
   theory: '\
 <h3 style="margin-top:0">Eerst: bekijk het ERD</h3>\
 <p>Voor je gegevens opvraagt, moet je weten welke tabellen en velden er in de databank zitten. Dat lees je af in het <b>ERD</b> (Entity Relationship Diagram). Elk vak is een tabel met zijn velden en hun datatype. <span class="k">PK</span> is de primaire sleutel, <span class="k fk">FK</span> een vreemde sleutel die naar een andere tabel verwijst. De lijn tussen twee tabellen toont de relatie: het streepje is de kant van <b>één</b>, de kraaienpoot de kant van <b>meerdere</b>.</p>\
-<p>De voorbeelden in deze les gebruiken de databank <code>cvo_volt</code>:</p>\
-{{erd:cvo_volt}}\
+<p>De voorbeelden in deze les gebruiken de databank <code>course_center</code>:</p>\
+{{erd:course_center}}\
 <p>In de oefeningen werk je met de databanken <code>zoo</code> en <code>mobilenet</code>:</p>\
 {{erd:zoo}}\
 {{erd:mobilenet}}\
@@ -49,13 +49,13 @@ var LESSONS = [
 {{ex:1}}\
 <p>Een selectie van velden, in een zelfgekozen volgorde:</p>\
 {{ex:2}}\
-<div class="tip"><b>Backticks.</b> Je mag veld-, tabel- en databanknamen tussen backticks (`) zetten, bv. <code>`cvo_volt`.`courses`</code>. Zo beschouwt de databanksoftware ze nooit als sleutelwoord. Je bent niet verplicht om backticks te gebruiken. Een backtick typ je met Alt Gr + de toets µ/£, gevolgd door een spatie.</div>\
+<div class="tip"><b>Backticks.</b> Je mag veld-, tabel- en databanknamen tussen backticks (`) zetten, bv. <code>`course_center`.`courses`</code>. Zo beschouwt de databanksoftware ze nooit als sleutelwoord. Je bent niet verplicht om backticks te gebruiken. Een backtick typ je met Alt Gr + de toets µ/£, gevolgd door een spatie.</div>\
 {{ex:3}}',
   examples: [
-    { sql: 'USE cvo_volt;\nSELECT * FROM courses;' },
-    { sql: 'SELECT * FROM cvo_volt.courses;' },
-    { sql: 'SELECT last_name, first_name, email FROM cvo_volt.students;' },
-    { sql: 'SELECT `course_name`, `max_students` FROM `cvo_volt`.`courses`;' }
+    { sql: 'USE course_center;\nSELECT * FROM courses;' },
+    { sql: 'SELECT * FROM course_center.courses;' },
+    { sql: 'SELECT last_name, first_name, email FROM course_center.students;' },
+    { sql: 'SELECT `course_name`, `max_students` FROM `course_center`.`courses`;' }
   ],
   ex: [
     { type: 'mc', q: 'Wat doet de asterisk (*) in SELECT * FROM zoo.animals?', opts: ['Hij vraagt alle velden uit de tabel op', 'Hij vraagt enkel het eerste veld op', 'Hij telt het aantal records', 'Hij vermenigvuldigt de velden'], a: 0, why: 'Met * vraag je alle velden uit de opgegeven tabel op.' },
@@ -75,9 +75,9 @@ var LESSONS = [
 <div class="syntax"><span class="lbl">Syntax: meervoudige commentaarregel</span><pre>/* commentaartekst verspreid\nover meerdere regels */</pre></div>\
 {{ex:2}}',
   examples: [
-    { sql: '-- De onderstaande query vraagt alle gegevens uit de tabel students op\nSELECT * FROM cvo_volt.students;' },
-    { sql: '#SELECT * FROM cvo_volt.students;\nSELECT * FROM cvo_volt.courses;' },
-    { sql: '/* De onderstaande query vraagt\nalle gegevens uit de tabel students op. */\nSELECT * FROM cvo_volt.students;' }
+    { sql: '-- De onderstaande query vraagt alle gegevens uit de tabel students op\nSELECT * FROM course_center.students;' },
+    { sql: '#SELECT * FROM course_center.students;\nSELECT * FROM course_center.courses;' },
+    { sql: '/* De onderstaande query vraagt\nalle gegevens uit de tabel students op. */\nSELECT * FROM course_center.students;' }
   ],
   ex: [
     { type: 'mc', q: 'Welke regel wordt NIET uitgevoerd?', opts: ['SELECT * FROM zoo.animals;', '#SELECT * FROM zoo.animals;', 'SELECT name FROM zoo.animals;', 'USE zoo;'], a: 1, why: 'Alles achter # op dezelfde regel is commentaar en wordt niet uitgevoerd.' },
@@ -99,9 +99,9 @@ var LESSONS = [
 <p>Een numerieke waarde, zonder aanhalingstekens:</p>\
 {{ex:2}}',
   examples: [
-    { sql: "SELECT * FROM cvo_volt.students WHERE last_name = 'Liefsoens';" },
-    { sql: "SELECT * FROM cvo_volt.students WHERE last_name != 'Liefsoens';" },
-    { sql: 'SELECT course_name, max_students FROM cvo_volt.courses WHERE max_students = 20;' }
+    { sql: "SELECT * FROM course_center.students WHERE last_name = 'Liefsoens';" },
+    { sql: "SELECT * FROM course_center.students WHERE last_name != 'Liefsoens';" },
+    { sql: 'SELECT course_name, max_students FROM course_center.courses WHERE max_students = 20;' }
   ],
   ex: [
     { type: 'mc', q: 'Welke filter is correct geschreven?', opts: ["WHERE name = Pasta", "WHERE name = 'Pasta'", "WHERE 'name' = Pasta", "WHERE name == 'Pasta'"], a: 1, why: 'Een string staat tussen enkele aanhalingstekens; de veldnaam niet. In SQL gebruik je één gelijkteken.' },
@@ -124,9 +124,9 @@ var LESSONS = [
 {{ex:2}}\
 <div class="tip"><b>Handig bij datums.</b> Een datum heeft de vorm JJJJ-MM-DD. Met <code>LIKE \'2017%\'</code> vind je alles uit 2017, met <code>LIKE \'%-08-%\'</code> alles uit augustus en met <code>LIKE \'%-06\'</code> alles op de 6de van de maand.</div>',
   examples: [
-    { sql: "SELECT * FROM cvo_volt.students WHERE last_name LIKE 'b%';" },
-    { sql: "SELECT * FROM cvo_volt.students WHERE email LIKE '%@%.be';" },
-    { sql: "SELECT * FROM cvo_volt.students WHERE first_name NOT LIKE '_a%';" }
+    { sql: "SELECT * FROM course_center.students WHERE last_name LIKE 'b%';" },
+    { sql: "SELECT * FROM course_center.students WHERE email LIKE '%@%.be';" },
+    { sql: "SELECT * FROM course_center.students WHERE first_name NOT LIKE '_a%';" }
   ],
   ex: [
     { type: 'mc', q: "Welke namen vind je met LIKE '____' (vier liggende streepjes)?", opts: ['Namen die met vier streepjes beginnen', 'Namen van precies 4 tekens', 'Namen van minstens 4 tekens', 'Alle namen'], a: 1, why: 'Elk _ staat voor precies 1 teken. Vier streepjes = precies 4 tekens.' },
@@ -148,9 +148,9 @@ var LESSONS = [
 <p>Bij andere tekstuele waarden wordt de <b>alfabetische volgorde</b> vergeleken. Hier de studenten waarvan de voornaam alfabetisch na \'Marcel\' komt:</p>\
 {{ex:2}}',
   examples: [
-    { sql: 'SELECT * FROM cvo_volt.courses WHERE max_students > 10;' },
-    { sql: "SELECT * FROM cvo_volt.students WHERE birth_date > '1990-01-01';" },
-    { sql: "SELECT * FROM cvo_volt.students WHERE first_name > 'Marcel';" }
+    { sql: 'SELECT * FROM course_center.courses WHERE max_students > 10;' },
+    { sql: "SELECT * FROM course_center.students WHERE birth_date > '1990-01-01';" },
+    { sql: "SELECT * FROM course_center.students WHERE first_name > 'Marcel';" }
   ],
   ex: [
     { type: 'mc', q: "Wat toont WHERE first_name > 'Marcel'?", opts: ['Voornamen die langer zijn dan Marcel', 'Voornamen die alfabetisch na Marcel komen', 'Voornamen die alfabetisch voor Marcel komen', 'Een foutmelding: tekst kan je niet vergelijken'], a: 1, why: 'Bij strings vergelijk je de alfabetische volgorde.' },
@@ -171,9 +171,9 @@ var LESSONS = [
 <p>Met <code>NOT BETWEEN</code> controleer je of een waarde <b>niet</b> in het bereik ligt:</p>\
 {{ex:2}}',
   examples: [
-    { sql: 'SELECT * FROM cvo_volt.courses WHERE max_students BETWEEN 1 AND 10;' },
-    { sql: "SELECT * FROM cvo_volt.students WHERE birth_date BETWEEN '1980-01-01' AND '1989-12-31';" },
-    { sql: "SELECT * FROM cvo_volt.students WHERE birth_date NOT BETWEEN '1980-05-04' AND '1995-12-31';" }
+    { sql: 'SELECT * FROM course_center.courses WHERE max_students BETWEEN 1 AND 10;' },
+    { sql: "SELECT * FROM course_center.students WHERE birth_date BETWEEN '1980-01-01' AND '1989-12-31';" },
+    { sql: "SELECT * FROM course_center.students WHERE birth_date NOT BETWEEN '1980-05-04' AND '1995-12-31';" }
   ],
   ex: [
     { type: 'mc', q: 'Welke waarden levert WHERE stock BETWEEN 5 AND 10 op?', opts: ['6, 7, 8 en 9', '5 tot en met 10', '5 tot en met 9', '6 tot en met 10'], a: 1, why: 'Bij BETWEEN zijn de begin- en eindwaarde inclusief.' },
@@ -198,9 +198,9 @@ var LESSONS = [
 <div class="syntax"><span class="lbl">Syntax: combinatie AND / OR</span><pre>SELECT veldnaam1, veldnaam2 FROM databasenaam.tabelnaam\nWHERE voorwaarde_1 AND (voorwaarde_2 OR voorwaarde_3);</pre></div>\
 {{ex:2}}',
   examples: [
-    { sql: "SELECT first_name, last_name, birth_date, registered_since FROM cvo_volt.students\nWHERE birth_date < '2000-01-01' AND registered_since >= '2019-01-01';" },
-    { sql: "SELECT first_name, last_name, birth_date, registered_since FROM cvo_volt.students\nWHERE last_name = 'De Vriendt' OR last_name = 'Van Den Heuvel';" },
-    { sql: "SELECT first_name, last_name, registered_since FROM cvo_volt.students\nWHERE registered_since > '2015-06-01' AND (last_name = 'De Vriendt' OR last_name = 'Van Den Heuvel');" }
+    { sql: "SELECT first_name, last_name, birth_date, registered_since FROM course_center.students\nWHERE birth_date < '2000-01-01' AND registered_since >= '2019-01-01';" },
+    { sql: "SELECT first_name, last_name, birth_date, registered_since FROM course_center.students\nWHERE last_name = 'De Vriendt' OR last_name = 'Van Den Heuvel';" },
+    { sql: "SELECT first_name, last_name, registered_since FROM course_center.students\nWHERE registered_since > '2015-06-01' AND (last_name = 'De Vriendt' OR last_name = 'Van Den Heuvel');" }
   ],
   ex: [
     { type: 'mc', q: "Waarom levert WHERE gender = 'm' AND gender = 'v' nooit resultaten op?", opts: ['Omdat AND niet bestaat in SQL', 'Omdat een dier niet tegelijk mannelijk en vrouwelijk kan zijn', 'Omdat er haakjes ontbreken', 'Omdat gender geen getal is'], a: 1, why: 'Met AND moeten beide voorwaarden tegelijk waar zijn. Hier heb je OR nodig.' },
@@ -218,8 +218,8 @@ var LESSONS = [
 {{ex:1}}\
 <div class="tip">Een alias bepaalt enkel de naam van het veld in de <b>resultatenset</b>. De veldnaam waarin de data bewaard wordt, blijft onaangeroerd.</div>',
   examples: [
-    { sql: 'SELECT first_name AS voornaam, last_name AS achternaam FROM cvo_volt.students;' },
-    { sql: "SELECT course_name 'cursus', max_students `maximum aantal` FROM cvo_volt.courses;" }
+    { sql: 'SELECT first_name AS voornaam, last_name AS achternaam FROM course_center.students;' },
+    { sql: "SELECT course_name 'cursus', max_students `maximum aantal` FROM course_center.courses;" }
   ],
   ex: [
     { type: 'mc', q: 'Wat gebeurt er met het veld first_name in de tabel als je SELECT first_name AS voornaam uitvoert?', opts: ['Het veld wordt hernoemd naar voornaam', 'Niets: enkel de resultatenset toont voornaam', 'Er wordt een nieuw veld voornaam aangemaakt', 'Het veld wordt verwijderd'], a: 1, why: 'Een alias verandert enkel de naam in de resultatenset.' },
@@ -241,14 +241,14 @@ var LESSONS = [
 <p>Een functie combineer je gerust met WHERE: dan rekent de functie enkel met de gefilterde records.</p>\
 {{ex:4}}',
   examples: [
-    { sql: 'SELECT COUNT(*) FROM cvo_volt.students;' },
-    { sql: "SELECT COUNT(*) AS 'number_of_students' FROM cvo_volt.students;" },
-    { sql: 'SELECT AVG(max_students), SUM(max_students), MIN(max_students), MAX(max_students) FROM cvo_volt.courses;' },
-    { sql: 'SELECT MIN(first_name), MAX(first_name), MIN(birth_date), MAX(birth_date) FROM cvo_volt.students;' },
-    { sql: "SELECT COUNT(*) AS aantal_gmail FROM cvo_volt.students WHERE email LIKE '%gmail%';" }
+    { sql: 'SELECT COUNT(*) FROM course_center.students;' },
+    { sql: "SELECT COUNT(*) AS 'number_of_students' FROM course_center.students;" },
+    { sql: 'SELECT AVG(max_students), SUM(max_students), MIN(max_students), MAX(max_students) FROM course_center.courses;' },
+    { sql: 'SELECT MIN(first_name), MAX(first_name), MIN(birth_date), MAX(birth_date) FROM course_center.students;' },
+    { sql: "SELECT COUNT(*) AS aantal_gmail FROM course_center.students WHERE email LIKE '%gmail%';" }
   ],
   ex: [
-    { type: 'mc', q: 'Wat geeft SELECT MIN(birth_date) FROM cvo_volt.students?', opts: ['De jongste student', 'De oudste geboortedatum', 'Het aantal geboortedatums', 'De kleinste dag van de maand'], a: 1, why: 'Bij datums geeft MIN() de oudste datum.' },
+    { type: 'mc', q: 'Wat geeft SELECT MIN(birth_date) FROM course_center.students?', opts: ['De jongste student', 'De oudste geboortedatum', 'Het aantal geboortedatums', 'De kleinste dag van de maand'], a: 1, why: 'Bij datums geeft MIN() de oudste datum.' },
     { type: 'sql', db: 'zoo', q: 'Toon het aantal dieren in de zoo.', sol: 'SELECT COUNT(*) FROM zoo.animals;', hint: 'COUNT(*)' },
     { type: 'sql', db: 'mobilenet', q: 'Toon de totale voorraad van alle smartphones samen.', sol: 'SELECT SUM(stock) FROM mobilenet.smartphones;', hint: 'SUM(stock)' },
     { type: 'sql', db: 'mobilenet', q: 'Toon in één query de prijs van de goedkoopste en de prijs van de duurste smartphone (in die volgorde).', sol: 'SELECT MIN(price), MAX(price) FROM mobilenet.smartphones;', hint: 'Twee functies, gescheiden door een komma.' },
@@ -268,7 +268,7 @@ var LESSONS = [
 <div class="tip">In SQL schrijf je een kommagetal met een <b>punt</b>: 0.5 en niet 0,5.</div>',
   examples: [
     { sql: 'SELECT name, weight, FLOOR(weight), CEILING(weight), ROUND(weight), ROUND(weight, 1) FROM zoo.animals;' },
-    { sql: 'SELECT ROUND(AVG(max_students), 1) AS gemiddeld_max FROM cvo_volt.courses;' }
+    { sql: 'SELECT ROUND(AVG(max_students), 1) AS gemiddeld_max FROM course_center.courses;' }
   ],
   ex: [
     { type: 'mc', q: 'Wat is het resultaat van CEILING(7.2)?', opts: ['7', '7.2', '8', '7.0'], a: 2, why: 'CEILING rondt altijd naar boven af.' },
@@ -290,9 +290,9 @@ var LESSONS = [
 <p>Een berekening combineer je met functies. De helft van het aantal studenten, naar boven afgerond:</p>\
 {{ex:2}}',
   examples: [
-    { sql: 'SELECT max_students - 2 FROM cvo_volt.courses;' },
-    { sql: "SELECT course_name, max_students - (max_students * 0.2) AS 'reduced occupancy'\nFROM cvo_volt.courses;" },
-    { sql: 'SELECT CEILING(COUNT(*) / 2) AS halve_groep FROM cvo_volt.students;' }
+    { sql: 'SELECT max_students - 2 FROM course_center.courses;' },
+    { sql: "SELECT course_name, max_students - (max_students * 0.2) AS 'reduced occupancy'\nFROM course_center.courses;" },
+    { sql: 'SELECT CEILING(COUNT(*) / 2) AS halve_groep FROM course_center.students;' }
   ],
   ex: [
     { type: 'mc', q: 'Wat is de uitkomst van SELECT 10 + 5 * 2?', opts: ['30', '20', '25', '17'], a: 1, why: 'Eerst vermenigvuldigen (5 * 2 = 10), dan optellen: 10 + 10 = 20.' },
@@ -311,8 +311,8 @@ var LESSONS = [
 <p>Je kan ook vergelijken met bv. het gemiddelde. De cursussen die meer studenten toelaten dan gemiddeld:</p>\
 {{ex:1}}',
   examples: [
-    { sql: 'SELECT *\nFROM cvo_volt.students\nWHERE birth_date = (SELECT MAX(birth_date) FROM cvo_volt.students);' },
-    { sql: 'SELECT course_name, max_students\nFROM cvo_volt.courses\nWHERE max_students > (SELECT AVG(max_students) FROM cvo_volt.courses);' }
+    { sql: 'SELECT *\nFROM course_center.students\nWHERE birth_date = (SELECT MAX(birth_date) FROM course_center.students);' },
+    { sql: 'SELECT course_name, max_students\nFROM course_center.courses\nWHERE max_students > (SELECT AVG(max_students) FROM course_center.courses);' }
   ],
   ex: [
     { type: 'mc', q: 'Waarom staat een subquery tussen haakjes?', opts: ['Om ze sneller te laten werken', 'Om te vermijden dat ze als onderdeel van de hoofdquery wordt beschouwd', 'Omdat ze anders als commentaar wordt gezien', 'Dat is niet nodig'], a: 1, why: 'De haakjes bakenen de subquery af van de hoofdquery.' },
@@ -333,9 +333,9 @@ var LESSONS = [
 <p>Met WHERE en ORDER BY samen:</p>\
 {{ex:2}}',
   examples: [
-    { sql: 'SELECT first_name, last_name FROM cvo_volt.students ORDER BY last_name ASC;' },
-    { sql: 'SELECT first_name, last_name, birth_date FROM cvo_volt.students ORDER BY birth_date DESC;' },
-    { sql: 'SELECT course_name, max_students FROM cvo_volt.courses WHERE max_students < 20 ORDER BY max_students DESC;' }
+    { sql: 'SELECT first_name, last_name FROM course_center.students ORDER BY last_name ASC;' },
+    { sql: 'SELECT first_name, last_name, birth_date FROM course_center.students ORDER BY birth_date DESC;' },
+    { sql: 'SELECT course_name, max_students FROM course_center.courses WHERE max_students < 20 ORDER BY max_students DESC;' }
   ],
   ex: [
     { type: 'mc', q: 'Wat is de standaard sorteervolgorde als je ASC of DESC weglaat?', opts: ['Aflopend', 'Oplopend', 'Willekeurig', 'Volgens het id'], a: 1, why: 'Zonder ASC of DESC sorteert ORDER BY oplopend.' },
@@ -368,7 +368,7 @@ var TEST = [
 ];
 
 var ERD = {
-  cvo_volt: { l: 'students', m: 'enrollments', r: 'courses', pk: { students: ['student_id'], courses: ['course_id'], enrollments: ['student_id', 'course_id'] }, fk: ['student_id', 'course_id'],
+  course_center: { l: 'students', m: 'enrollments', r: 'courses', pk: { students: ['student_id'], courses: ['course_id'], enrollments: ['student_id', 'course_id'] }, fk: ['student_id', 'course_id'],
     txt: 'Eén cursist (students) kan meerdere inschrijvingen (enrollments) hebben. Eén cursus (courses) kan meerdere inschrijvingen hebben.' },
   zoo: { l: 'species', m: 'animals', r: 'parkzones', pk: { species: ['id'], parkzones: ['id'], animals: ['id'] }, fk: ['species_id', 'parkzone_id'],
     txt: 'Eén diersoort (species) heeft meerdere dieren (animals). Eén parkgebied (parkzones) heeft meerdere dieren.' },
@@ -378,7 +378,7 @@ var ERD = {
     txt: 'Eén gast (guests) kan meerdere reservaties hebben. Eén kamer (rooms) kan meerdere keren gereserveerd worden. Eén betaalmethode (payment_methods) wordt bij meerdere reservaties gebruikt.' }
 };
 var DB_INFO = {
-  cvo_volt: { label: 'cvo_volt', about: 'Een centrum voor volwassenenonderwijs. Gebruikt in de voorbeelden.', tables: { courses: 'cursussen', students: 'cursisten', enrollments: 'inschrijvingen' } },
+  course_center: { label: 'course_center', about: 'Een cursuscentrum met cursisten, cursussen en inschrijvingen. Gebruikt in de voorbeelden.', tables: { courses: 'cursussen', students: 'cursisten', enrollments: 'inschrijvingen' } },
   zoo: { label: 'zoo', about: 'Een dierentuin met dieren, diersoorten en parkgebieden.', tables: { animals: 'dieren', species: 'diersoorten', parkzones: 'parkgebieden' } },
   mobilenet: { label: 'mobilenet', about: 'Een gsm-winkel met smartphones, merken en besturingssystemen.', tables: { smartphones: 'smartphones', brands: 'merken', operating_systems: 'besturingssystemen' } },
   rising_sun: { label: 'rising_sun', about: 'Hotel Rising Sun met gasten, kamers, reservaties en betaalmethodes. Gebruikt in de eindtoets.', tables: { guests: 'gasten', rooms: 'kamers', reservations: 'reservaties', payment_methods: 'betaalmethodes' } }
