@@ -1485,13 +1485,19 @@ function grade() {
     return { ok: c.ok, pts: c.ok ? q.p : 0, msg: c.ok ? '' : c.msg };
   });
 }
+const retryBtn = '<button class="ink" id="retry">Toets opnieuw maken</button>';
+function showRetry() {
+  S.test.dlOk = true; save();
+  const acts = $('#redl') && $('#redl').parentNode;
+  if (acts && !$('#retry')) acts.insertAdjacentHTML('beforeend', retryBtn);
+}
 function viewResult() {
   const sub = S.test.sub, maxP = TEST.reduce((s, q) => s + q.p, 0);
   const when = new Date(sub.t);
   let h = '<div class="chap">Eindtoets ingediend</div><h1>Goed gedaan, ' + esc(S.name.split(' ')[0]) + '!</h1>' +
     '<div class="score"><div class="big">' + sub.score + '/' + maxP + '</div><div><b style="font-size:20px">' + Math.round(sub.score / maxP * 100) + '%</b><br>Ingediend op ' + esc(when.toLocaleString('nl-BE')) + '<br>' + esc(S.name) + ' · ' + esc(S.klas) + '</div></div>' +
     '<p>Je toetsresultaat werd als PDF gedownload. Dien dat bestand in bij je leerkracht (bv. in de uploadmap op Smartschool). Vind je het bestand niet terug, klik dan hieronder op <b>Download opnieuw</b>.</p>' +
-    '<div class="acts"><button class="pri" id="redl">Download opnieuw (PDF)</button><button id="copyres">Kopieer resultaat als tekst</button></div><div class="fb" id="dlmsg"></div>' +
+    '<div class="acts"><button class="pri" id="redl">Download opnieuw (PDF)</button><button id="copyres">Kopieer resultaat als tekst</button>' + (S.test.dlOk ? retryBtn : '') + '</div><div class="fb" id="dlmsg"></div>' +
     '<ul class="rl">' + TEST.map((q, i) => '<li><b>' + (i + 1) + '</b><span>' + esc(strip(q.q)) + '</span><span class="' + (sub.res[i].ok ? 'ok' : 'no') + '">' + (sub.res[i].ok ? '✓ ' : '✗ ') + sub.res[i].pts + '/' + q.p + '</span></li>').join('') + '</ul>';
   return h;
 }
@@ -1558,7 +1564,7 @@ async function download() {
   const doc = makePDF(), name = fileName(), msg = $('#dlmsg');
   const say = (t, c) => { if (msg) { msg.className = 'fb ' + c; msg.textContent = t; } };
   if (dl) {
-    try { await dl.save({ filename: name, data: doc.output('blob') }); say('Het bestand ' + name + ' werd gedownload.', 'ok'); return; }
+    try { await dl.save({ filename: name, data: doc.output('blob') }); say('Het bestand ' + name + ' werd gedownload.', 'ok'); showRetry(); return; }
     catch (e) { if (e && e.code === 'declined') { say('Download geannuleerd. Klik op Download opnieuw.', 'no'); return; } }
   }
   try {
@@ -1566,6 +1572,7 @@ async function download() {
     a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     say('Het bestand ' + name + ' werd gedownload. Lukt het niet? Kopieer dan het resultaat als tekst of maak een screenshot.', 'info');
+    showRetry();
   } catch (e) { say('Downloaden lukt niet in dit venster. Kopieer het resultaat als tekst of maak een screenshot.', 'no'); }
 }
 function resultText() {
@@ -1666,6 +1673,14 @@ document.addEventListener('click', ev => {
     closeModal(); route(); download(); return;
   }
   if (t.id === 'redl') { download(); return; }
+  if (t.id === 'retry') {
+    modal('<h3 style="margin-top:0">Toets opnieuw maken?</h3><p>Al je antwoorden en je score van deze toets worden gewist. Heb je de PDF van je resultaat goed bewaard? Die kan je daarna niet meer downloaden.</p><div class="acts"><button class="pri" id="doretry">Ja, wis alles en begin opnieuw</button><button id="cancel">Annuleren</button></div>');
+    return;
+  }
+  if (t.id === 'doretry') {
+    S.test = { ans: {}, sub: null, attempts: (S.test.attempts || 1) + 1 }; save();
+    closeModal(); route(); toast('De toets is gewist. Succes!'); return;
+  }
   if (t.id === 'copyres') { navigator.clipboard.writeText(resultText()).then(() => toast('Resultaat gekopieerd')).catch(() => toast('Kopiëren lukt niet in dit venster')); return; }
 });
 document.addEventListener('input', ev => {
