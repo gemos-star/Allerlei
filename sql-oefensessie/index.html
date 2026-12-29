@@ -1559,12 +1559,14 @@ function makePDF() {
           if (seg) { doc.text(seg, x, y); x += doc.getTextWidth(seg); }
           if (k < parts.length - 1) {
             const end = parts.slice(k + 1).join(';').trim() === '';
-            doc.setFontSize(1); doc.text(pdfText(end ? '# ' + S.name : '/* ' + S.name + ' */'), x, y, { renderingMode: 'invisible' });
+            doc.setFontSize(1); doc.text(pdfText(mark(S.name, end)), x, y, { renderingMode: 'invisible' });
             x += doc.getTextWidth(pdfText(S.name)) + 0.2; doc.setFontSize(9.5);
           }
         });
         y += 4.4;
       });
+      const cps = ((S.test.src || {})[i] || []).filter(n => n !== S.name);
+      if (cps.length) { doc.setFont('helvetica', 'normal'); doc.setFontSize(1); doc.text(pdfText('KOPIE UIT PDF VAN: ' + cps.join(', ')), M + 4, y, { renderingMode: 'invisible' }); doc.setFont('courier', 'normal'); }
       if (!r.ok && r.msg) { doc.setFont('helvetica', 'italic'); doc.setFontSize(9); const m = doc.splitTextToSize(pdfText('Opmerking: ' + r.msg), W - 2 * M - 4); need(m.length * 4.2 + 1); y += 1; doc.text(m, M + 4, y); y += m.length * 4.2; }
     }
     y += 6;
@@ -1627,6 +1629,31 @@ function track(i) {
 }
 const dur = ms => { const s = Math.round(ms / 1000), m = Math.floor(s / 60); return (m ? m + ' min ' : '') + (s % 60) + ' s'; };
 const clock = t => new Date(t).toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+/* verborgen naammarkering na elke ; in de toets-pdf */
+const mark = (n, end) => end ? '#~' + n + '~' : '/*~' + n + '~*/';
+const MARK = /(;)[ \t]*(?:#~([^~\r\n]+)~|\/\*~([^~]+)~\*\/)/g;
+const normSql = t => t.replace(/\s+/g, ' ').trim().toLowerCase();
+function cleanPaste(text) {
+  const names = []; const clean = text.replace(MARK, (m, sc, a, b) => { const n = (a || b).trim(); if (!names.includes(n)) names.push(n); return sc; });
+  return { clean, names };
+}
+function onPaste(ev) {
+  const ta = ev.target; if (!ta.matches || !ta.matches('textarea.ed')) return;
+  const dt = ev.clipboardData || ev.dataTransfer; if (!dt) return;
+  const text = dt.getData('text/plain') || dt.getData('text'); if (!text) return;
+  let { clean, names } = cleanPaste(text);
+  S.seen = S.seen || [];
+  if (names.length) { S.seen.push({ t: normSql(clean), n: names }); S.seen = S.seen.slice(-40); }
+  else { const hit = S.seen.filter(e => e.t && (normSql(text).includes(e.t) || e.t.includes(normSql(text)) && normSql(text).length > 15)); hit.forEach(e => e.n.forEach(n => { if (!names.includes(n)) names.push(n); })); }
+  const tq = ta.closest('.ex[data-t]');
+  if (tq && names.length && !S.test.sub) { const i = +tq.dataset.t; S.test.src = S.test.src || {}; const l = S.test.src[i] = S.test.src[i] || []; names.forEach(n => { if (!l.includes(n)) l.push(n); }); }
+  save();
+  ev.preventDefault();
+  ta.focus(); ta.setRangeText(clean, ta.selectionStart, ta.selectionEnd, 'end');
+  ta.dispatchEvent(new Event('input', { bubbles: true }));
+}
+document.addEventListener('paste', onPaste, true);
+document.addEventListener('drop', onPaste, true);
 function countAns() { const n = TEST.filter((q, i) => S.test.ans[i] !== undefined && S.test.ans[i] !== '').length; const c = $('#tcount'); if (c) c.textContent = n + ' van ' + TEST.length + ' vragen beantwoord'; }
 
 /* ---------- events ---------- */
