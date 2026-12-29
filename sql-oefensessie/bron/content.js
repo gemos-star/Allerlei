@@ -28,6 +28,15 @@ var LESSONS = [
 {
   id: 'select', title: 'Gegevens opvragen met SELECT', chap: '2.1',
   theory: '\
+<h3 style="margin-top:0">Eerst: bekijk het ERD</h3>\
+<p>Voor je gegevens opvraagt, moet je weten welke tabellen en velden er in de databank zitten. Dat lees je af in het <b>ERD</b> (Entity Relationship Diagram). Elk vak is een tabel met zijn velden en hun datatype. <span class="k">PK</span> is de primaire sleutel, <span class="k fk">FK</span> een vreemde sleutel die naar een andere tabel verwijst. De lijn tussen twee tabellen toont de relatie: het streepje is de kant van <b>één</b>, de kraaienpoot de kant van <b>meerdere</b>.</p>\
+<p>De voorbeelden in deze les gebruiken de databank <code>cvo_volt</code>:</p>\
+{{erd:cvo_volt}}\
+<p>In de oefeningen werk je met de databanken <code>zoo</code> en <code>mobilenet</code>:</p>\
+{{erd:zoo}}\
+{{erd:mobilenet}}\
+<div class="tip">Let goed op de <b>schrijfwijze</b> van de veldnamen in het ERD. In je query gebruik je exact die namen, bv. <code>date_of_birth</code> en niet <code>geboortedatum</code>.</div>\
+<h3>Gegevens opvragen met SELECT</h3>\
 <p>Wil je gegevens uit een databank opvragen, dan gebruik je het sleutelwoord <code>SELECT</code>.</p>\
 <div class="syntax"><span class="lbl">Syntax: alle velden uit een tabel opvragen</span><pre>SELECT * FROM tabelnaam;</pre><p>Met de asterisk (*) geef je aan dat je alle velden wil opvragen.</p></div>\
 <div class="syntax"><span class="lbl">Syntax: een selectie van velden opvragen</span><pre>SELECT veldnaam1, veldnaam2, veldnaam3 FROM tabelnaam;</pre><p>De volgorde waarin je de veldnamen opsomt, bepaalt de volgorde van de velden in de resultatenset.</p></div>\
@@ -358,6 +367,16 @@ var TEST = [
   { type: 'sql', p: 2, db: 'rising_sun', q: 'Toon de naam en de prijs van alle kamers, van de goedkoopste naar de duurste.', sol: 'SELECT name, price FROM rising_sun.rooms ORDER BY price ASC;', ordered: true }
 ];
 
+var ERD = {
+  cvo_volt: { l: 'students', m: 'enrollments', r: 'courses', pk: { students: ['student_id'], courses: ['course_id'], enrollments: ['student_id', 'course_id'] }, fk: ['student_id', 'course_id'],
+    txt: 'Eén cursist (students) kan meerdere inschrijvingen (enrollments) hebben. Eén cursus (courses) kan meerdere inschrijvingen hebben.' },
+  zoo: { l: 'species', m: 'animals', r: 'parkzones', pk: { species: ['id'], parkzones: ['id'], animals: ['id', 'species_id', 'parkzone_id'] }, fk: ['species_id', 'parkzone_id'],
+    txt: 'Eén diersoort (species) heeft meerdere dieren (animals). Eén parkgebied (parkzones) heeft meerdere dieren.' },
+  mobilenet: { l: 'brands', m: 'smartphones', r: 'operating_systems', pk: { brands: ['id'], operating_systems: ['id'], smartphones: ['id', 'brand', 'operating_system'] }, fk: ['brand', 'operating_system'],
+    txt: 'Eén merk (brands) heeft meerdere smartphones. Eén besturingssysteem (operating_systems) draait op meerdere smartphones.' },
+  rising_sun: { l: 'guests', m: 'reservations', r: 'rooms', x: 'payment_methods', pk: { guests: ['id'], rooms: ['id'], payment_methods: ['id'], reservations: ['id', 'guest', 'room', 'payment_method'] }, fk: ['guest', 'room', 'payment_method'],
+    txt: 'Eén gast (guests) kan meerdere reservaties hebben. Eén kamer (rooms) kan meerdere keren gereserveerd worden. Eén betaalmethode (payment_methods) wordt bij meerdere reservaties gebruikt.' }
+};
 var DB_INFO = {
   cvo_volt: { label: 'cvo_volt', about: 'Een centrum voor volwassenenonderwijs. Gebruikt in de voorbeelden.', tables: { courses: 'cursussen', students: 'cursisten', enrollments: 'inschrijvingen' } },
   zoo: { label: 'zoo', about: 'Een dierentuin met dieren, diersoorten en parkgebieden.', tables: { animals: 'dieren', species: 'diersoorten', parkzones: 'parkgebieden' } },

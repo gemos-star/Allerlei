@@ -129,6 +129,23 @@ table.rs td.n{text-align:right}table.rs td.null{color:var(--muted);font-style:it
 .rl li{display:flex;gap:10px;background:var(--card);border-radius:10px;padding:10px 14px;border:1px solid var(--line);align-items:baseline}
 .rl li b{flex:none;width:28px}
 .rl .ok{color:var(--ok);font-weight:700;margin-left:auto;flex:none}.rl .no{color:var(--bad);font-weight:700;margin-left:auto;flex:none}
+.erd{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0}
+.erd figcaption{font:700 15px 'Space Grotesk',sans-serif;margin-bottom:12px}
+.erd .row{display:flex;align-items:center;justify-content:center;gap:0}
+.erd .ent{flex:1 1 0;max-width:280px;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--bg)}
+.erd .ent.mid{border-color:var(--pink)}
+.erd h5{margin:0;padding:7px 10px;background:var(--ink);color:var(--bg);font:600 14px 'JetBrains Mono',monospace}
+.erd .ent.mid h5{background:var(--pink);color:#fff}
+.erd ul{list-style:none;margin:0;padding:6px 0;font:13px/1.35 'JetBrains Mono',monospace}
+.erd li{padding:3px 10px;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.erd li i{color:var(--muted);font-style:normal;margin-left:auto}
+.k{display:inline-block;font:700 10px Inter,sans-serif;background:#ffd27a;color:#06222e;border-radius:4px;padding:1px 4px}
+.k.fk{background:#9fe3b8}
+.erd svg.cn{flex:none;width:56px;height:30px;color:var(--ink)}
+.erd .xt{display:flex;justify-content:center;margin-top:0}
+.erd .xt svg.cn{transform:rotate(90deg);margin:10px 0}
+.erd p{margin:12px 0 0;font-size:15px;color:var(--muted)}
+.erd{container-type:inline-size}@container (max-width:800px){.erd .row{flex-direction:column;align-items:center}.erd .ent{width:100%;max-width:420px;flex:none}.erd .row svg.cn{transform:rotate(90deg);margin:10px auto}}
 /* modal + toast */
 .modal{position:fixed;inset:0;background:rgba(2,16,22,.6);display:none;place-items:center;z-index:50;padding:16px}
 .modal.on{display:grid}
@@ -165,7 +182,7 @@ table.rs td.n{text-align:right}table.rs td.null{color:var(--muted);font-style:it
 
 <script>/*__SQLJS__*/</script>
 <script>/*__JSPDF__*/</script>
-<script>var WASM_B64="__WASM_B64__";var DBS=/*__DBS__*/;</script>
+<script>var WASM_B64="__WASM_B64__";var DBS=/*__DBS__*/;var DBTYPES=/*__DBTYPES__*/;</script>
 <script>/*__ENGINE__*/</script>
 <script>/*__CONTENT__*/</script>
 <script>
@@ -212,6 +229,17 @@ function closeModal() { $('#modal').classList.remove('on'); }
 const PRAISE = ['Top!', 'Sterk gedaan!', 'Helemaal juist!', 'Zo doet een data-analist het!', 'Knap werk!', 'Perfect!'];
 const praise = () => PRAISE[Math.floor(Math.random() * PRAISE.length)];
 
+function erd(db) {
+  const E = ERD[db], T = DBTYPES[db];
+  const box = (t, mid) => '<div class="ent' + (mid ? ' mid' : '') + '"><h5>' + esc(t) + '</h5><ul>' + T[t].map(([c, ty]) =>
+    '<li>' + ((E.pk[t] || []).includes(c) ? '<span class="k">PK</span>' : '') + (mid && E.fk.includes(c) ? '<span class="k fk">FK</span>' : '') + esc(c) + '<i>' + esc(ty) + '</i></li>').join('') + '</ul></div>';
+  /* streepje = kant van één, kraaienpoot = kant van meerdere */
+  const cn = manyRight => '<svg class="cn" viewBox="0 0 56 30" aria-hidden="true"><g stroke="currentColor" stroke-width="2" fill="none"><line x1="0" y1="15" x2="56" y2="15"/>' +
+    (manyRight ? '<line x1="8" y1="7" x2="8" y2="23"/><path d="M42 15 L56 6 M42 15 L56 24"/>' : '<line x1="48" y1="7" x2="48" y2="23"/><path d="M14 15 L0 6 M14 15 L0 24"/>') + '</g></svg>';
+  return '<figure class="erd" role="img" aria-label="ERD van de databank ' + db + '"><figcaption>ERD databank ' + esc(db) + '</figcaption><div class="row">' +
+    box(E.l) + cn(true) + box(E.m, true) + cn(false) + box(E.r) + '</div>' +
+    (E.x ? '<div class="xt">' + cn(false) + '</div><div class="row">' + box(E.x) + '</div>' : '') + '<p>' + esc(E.txt) + '</p></figure>';
+}
 /* runner widget: a textarea with run button */
 function runner(id, sql, opts = {}) {
   return '<div class="run" data-run="' + id + '"><div class="bar2"><span>' + (opts.label || 'Voorbeeld') + ' · Ctrl+Enter voert uit</span>' +
@@ -264,7 +292,7 @@ function viewStart() {
 
 function viewLesson(L) {
   const idx = LESSONS.indexOf(L);
-  let th = L.theory.replace(/\{\{ex:(\d+)\}\}/g, (m, k) => runner(L.id + '-v' + k, L.examples[k].sql, { label: 'Voorbeeld', reset: true }));
+  let th = L.theory.replace(/\{\{ex:(\d+)\}\}/g, (m, k) => runner(L.id + '-v' + k, L.examples[k].sql, { label: 'Voorbeeld', reset: true })).replace(/\{\{erd:(\w+)\}\}/g, (m, d) => erd(d));
   let h = '<div class="chap">Les ' + (idx + 1) + ' van ' + LESSONS.length + ' · cursus hoofdstuk ' + esc(L.chap) + '</div><h1>' + esc(L.title) + '</h1><div class="theory">' + th + '</div>';
   h += '<div class="exhead"><h2>Zelf oefenen</h2><div class="dots" id="dots">' + L.ex.map((e, i) => '<i class="' + (S.done[L.id + ':' + i] ? 'ok' : '') + '"></i>').join('') + '</div></div>';
   L.ex.forEach((e, i) => { h += exCard(L, e, i); });
