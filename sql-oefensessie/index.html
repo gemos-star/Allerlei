@@ -72,6 +72,7 @@ table.crud td{padding:10px 14px;border-bottom:1px solid var(--line);font-size:15
 .run .bar2 span{font:600 13px Inter,sans-serif;color:#9cc0cc;margin-right:auto}
 .run .bar2 button{min-height:36px;padding:0 14px;font-size:14px;border-color:#2d5a6b;color:var(--codeink)}
 .run .bar2 button.pri{border-color:var(--pink);color:#fff}
+.run .bar2 button.db{border:1px solid #2d5a6b;background:#041b25;color:#e3f3f8;min-height:36px}
 textarea.ed{display:block;width:100%;background:transparent;color:var(--codeink);border:0;resize:vertical;padding:14px 16px;font-size:15px;line-height:1.55;min-height:70px;tab-size:2;outline-offset:-3px}
 textarea.ed::placeholder{color:#6f909c}
 .out{background:var(--card);color:var(--ink);border-top:0}
@@ -1376,7 +1377,7 @@ function openErdWindow(db) {
 }
 /* runner widget: a textarea with run button */
 function runner(id, sql, opts = {}) {
-  return '<div class="run" data-run="' + id + '"><div class="bar2"><span>' + (opts.label || 'Voorbeeld') + ' · Ctrl+Enter voert uit</span>' +
+  return '<div class="run" data-run="' + id + '"><div class="bar2"><span>' + (opts.label || 'Voorbeeld') + ' · Ctrl+Enter voert uit</span>' + (opts.db ? dbBtn(opts.db) : '') +
     (opts.reset ? '<button data-act="reset">Herstel</button>' : '') +
     '<button class="pri" data-act="exec">Uitvoeren</button></div>' +
     '<textarea class="ed" id="ed-' + id + '" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="' + esc(opts.ph || 'Schrijf hier je SQL-query…') + '" rows="' + Math.max(2, (sql.match(/\n/g) || []).length + 1) + '">' + esc(sql) + '</textarea>' +
@@ -1426,7 +1427,7 @@ function viewStart() {
 
 function viewLesson(L) {
   const idx = LESSONS.indexOf(L);
-  let th = L.theory.replace(/\{\{ex:(\d+)\}\}/g, (m, k) => runner(L.id + '-v' + k, L.examples[k].sql, { label: 'Voorbeeld', reset: true })).replace(/\{\{erd:(\w+)\}\}/g, (m, d) => erd(d));
+  let th = L.theory.replace(/\{\{ex:(\d+)\}\}/g, (m, k) => runner(L.id + '-v' + k, L.examples[k].sql, { label: 'Voorbeeld', reset: true, db: (L.examples[k].sql.match(/\b(course_center|zoo|mobilenet|rising_sun)\b/) || [])[1] })).replace(/\{\{erd:(\w+)\}\}/g, (m, d) => erd(d));
   let h = '<div class="chap">Les ' + (idx + 1) + ' van ' + LESSONS.length + ' · cursus hoofdstuk ' + esc(L.chap) + '</div><h1>' + esc(L.title) + '</h1><div class="theory">' + th + '</div>';
   h += '<div class="exhead"><h2>Zelf oefenen</h2><div class="dots" id="dots">' + L.ex.map((e, i) => '<i class="' + (S.done[L.id + ':' + i] ? 'ok' : '') + '"></i>').join('') + '</div></div>';
   L.ex.forEach((e, i) => { h += exCard(L, e, i); });
