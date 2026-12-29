@@ -370,11 +370,11 @@ var TEST = [
 var ERD = {
   cvo_volt: { l: 'students', m: 'enrollments', r: 'courses', pk: { students: ['student_id'], courses: ['course_id'], enrollments: ['student_id', 'course_id'] }, fk: ['student_id', 'course_id'],
     txt: 'Eén cursist (students) kan meerdere inschrijvingen (enrollments) hebben. Eén cursus (courses) kan meerdere inschrijvingen hebben.' },
-  zoo: { l: 'species', m: 'animals', r: 'parkzones', pk: { species: ['id'], parkzones: ['id'], animals: ['id', 'species_id', 'parkzone_id'] }, fk: ['species_id', 'parkzone_id'],
+  zoo: { l: 'species', m: 'animals', r: 'parkzones', pk: { species: ['id'], parkzones: ['id'], animals: ['id'] }, fk: ['species_id', 'parkzone_id'],
     txt: 'Eén diersoort (species) heeft meerdere dieren (animals). Eén parkgebied (parkzones) heeft meerdere dieren.' },
-  mobilenet: { l: 'brands', m: 'smartphones', r: 'operating_systems', pk: { brands: ['id'], operating_systems: ['id'], smartphones: ['id', 'brand', 'operating_system'] }, fk: ['brand', 'operating_system'],
+  mobilenet: { l: 'brands', m: 'smartphones', r: 'operating_systems', pk: { brands: ['id'], operating_systems: ['id'], smartphones: ['id'] }, fk: ['brand', 'operating_system'],
     txt: 'Eén merk (brands) heeft meerdere smartphones. Eén besturingssysteem (operating_systems) draait op meerdere smartphones.' },
-  rising_sun: { l: 'guests', m: 'reservations', r: 'rooms', x: 'payment_methods', pk: { guests: ['id'], rooms: ['id'], payment_methods: ['id'], reservations: ['id', 'guest', 'room', 'payment_method'] }, fk: ['guest', 'room', 'payment_method'],
+  rising_sun: { l: 'guests', m: 'reservations', r: 'rooms', x: 'payment_methods', pk: { guests: ['id'], rooms: ['id'], payment_methods: ['id'], reservations: ['id'] }, fk: ['guest', 'room', 'payment_method'],
     txt: 'Eén gast (guests) kan meerdere reservaties hebben. Eén kamer (rooms) kan meerdere keren gereserveerd worden. Eén betaalmethode (payment_methods) wordt bij meerdere reservaties gebruikt.' }
 };
 var DB_INFO = {
