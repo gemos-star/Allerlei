@@ -247,6 +247,21 @@ function erd(db) {
     (E.x ? '<div class="xt">' + cn(false) + '<span>' + esc(E.m) + ' verwijst ook naar ' + esc(E.x) + '</span></div>' + box(E.x) : '') + '</div><p>' + esc(E.txt) + '</p></figure>';
 }
 const dbBtn = db => ERD[db] ? '<button class="db" data-erd="' + db + '" title="Toon het ERD van ' + db + '" aria-label="Toon het ERD van ' + db + '">' + db + '</button>' : '<span class="db">' + db + '</span>';
+/* ERD in een apart, verschuifbaar en schaalbaar browservenster; lukt dat niet, dan in een venster op de pagina */
+function openErdWindow(db) {
+  let w = null;
+  try { w = window.open('', 'erd_' + db, 'popup=yes,width=1040,height=760,resizable=yes,scrollbars=yes'); } catch (e) { w = null; }
+  if (!w || w.closed) return false;
+  try {
+    const css = document.querySelector('style').textContent, theme = document.documentElement.getAttribute('data-theme');
+    w.document.open();
+    w.document.write('<!DOCTYPE html><html lang="nl"' + (theme ? ' data-theme="' + esc(theme) + '"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ERD ' + esc(db) + '</title>' +
+      '<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"><style>' + css.replace(/<\/style/gi, '') + ' body{padding:16px}</style></head><body>' +
+      '<p class="small" style="margin:0 0 8px">Je kan dit venster verschuiven en groter of kleiner maken. Laat het open naast je toets.</p>' + erd(db) + '</body></html>');
+    w.document.close(); w.focus();
+    return true;
+  } catch (e) { try { w.close(); } catch (e2) {} return false; }
+}
 /* runner widget: a textarea with run button */
 function runner(id, sql, opts = {}) {
   return '<div class="run" data-run="' + id + '"><div class="bar2"><span>' + (opts.label || 'Voorbeeld') + ' · Ctrl+Enter voert uit</span>' +
@@ -358,7 +373,7 @@ function viewTest() {
   const maxP = TEST.reduce((s, q) => s + q.p, 0);
   let h = '<div class="chap">Eindtoets · alle leerstof</div><h1>Eindtoets SQL</h1>' +
     '<p class="lead">' + TEST.length + ' vragen, samen ' + maxP + ' punten. De SQL-vragen gebruiken een nieuwe databank: <code>rising_sun</code>, een hotel. Bekijk de tabellen eerst bij <a href="#databanken">Databanken</a>.</p>' +
-    erd('rising_sun') + '<div class="tip">Met <b>Test query</b> zie je wat je query oplevert, maar je krijgt geen verbetering. Je kan maar één keer indienen. Daarna wordt je resultaat automatisch als PDF gedownload: dien dat bestand in bij je leerkracht. Klik bij een vraag op <b>rising_sun</b> om het ERD te bekijken.</div>' +
+    erd('rising_sun') + '<div class="tip">Met <b>Test query</b> zie je wat je query oplevert, maar je krijgt geen verbetering. Je kan maar één keer indienen. Daarna wordt je resultaat automatisch als PDF gedownload: dien dat bestand in bij je leerkracht. Klik bij een vraag op <b>rising_sun</b> om het ERD in een apart venster te openen. Dat venster kan je verschuiven en groter of kleiner maken.</div>' +
     '<div class="tnav" id="tnav">' + TEST.map((q, i) => '<a href="#toets" data-jump="' + i + '" class="' + (S.test.ans[i] !== undefined && S.test.ans[i] !== '' ? 'has' : '') + '">' + (i + 1) + '</a>').join('') + '</div>';
   TEST.forEach((q, i) => {
     h += '<div class="ex" id="tq-' + i + '" data-t="' + i + '"><div class="num">Vraag ' + (i + 1) + ' · ' + q.p + (q.p === 1 ? ' punt' : ' punten') + (q.type === 'sql' ? ' ' + dbBtn(q.db) : '') + '</div><p class="q">' + q.q + '</p>';
@@ -614,6 +629,7 @@ document.addEventListener('click', ev => {
     modal('<h3 style="margin-top:0">Toets indienen?</h3><p>Je beantwoordde ' + n + ' van de ' + TEST.length + ' vragen. Na het indienen kan je niets meer aanpassen. Je resultaat wordt meteen als PDF gedownload.</p><div class="acts"><button class="pri" id="confirm">Ja, indienen</button><button id="cancel">Nog even nakijken</button></div>');
     return;
   }
+  if (t.dataset.erd && openErdWindow(t.dataset.erd)) return;
   if (t.dataset.erd) { modal('<div class="mhead"><h3 style="margin:0">Databank ' + esc(t.dataset.erd) + '</h3><button id="cancel">Sluiten</button></div>' + erd(t.dataset.erd), true); return; }
   if (t.id === 'cancel') { closeModal(); return; }
   if (t.id === 'confirm') {
