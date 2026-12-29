@@ -1496,7 +1496,7 @@ function viewResult() {
   const sub = S.test.sub, maxP = TEST.reduce((s, q) => s + q.p, 0);
   const when = new Date(sub.t);
   let h = '<div class="chap">Eindtoets ingediend</div><h1>Goed gedaan, ' + esc(S.name.split(' ')[0]) + '!</h1>' +
-    '<div class="score"><div class="big">' + sub.score + '/' + maxP + '</div><div><b style="font-size:20px">' + Math.round(sub.score / maxP * 100) + '%</b><br>Ingediend op ' + esc(when.toLocaleString('nl-BE')) + '<br>' + esc(S.name) + ' · ' + esc(S.klas) + '</div></div>' +
+    '<div class="score"><div class="big">' + sub.score + '/' + maxP + '</div><div><b style="font-size:20px">' + Math.round(sub.score / maxP * 100) + '%</b><br>Ingediend op ' + esc(when.toLocaleString('nl-BE')) + '<br>' + esc(S.name) + ' · ' + esc(S.klas) + '<br>Poging ' + (S.test.attempts || 1) + '</div></div>' +
     '<p>Je toetsresultaat werd als PDF gedownload. Dien dat bestand in bij je leerkracht (bv. in de uploadmap op Smartschool). Vind je het bestand niet terug, klik dan hieronder op <b>Download opnieuw</b>.</p>' +
     '<div class="acts"><button class="pri" id="redl">Download opnieuw (PDF)</button><button id="copyres">Kopieer resultaat als tekst</button>' + (S.test.dlOk ? retryBtn : '') + '</div><div class="fb" id="dlmsg"></div>' +
     '<ul class="rl">' + TEST.map((q, i) => '<li><b>' + (i + 1) + '</b><span>' + esc(strip(q.q)) + '</span><span class="' + (sub.res[i].ok ? 'ok' : 'no') + '">' + (sub.res[i].ok ? '✓ ' : '✗ ') + sub.res[i].pts + '/' + q.p + '</span></li>').join('') + '</ul>';
@@ -1515,7 +1515,7 @@ function makePDF() {
   const need = h => { if (y + h > 282) newPage(); };
   doc.setFillColor(...ink); doc.rect(0, 0, W, 38, 'F');
   doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(20);
-  doc.text('Eindtoets SQL', M, 17);
+  doc.text('Eindtoets SQL - poging ' + (S.test.attempts || 1), M, 17);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(11);
   doc.text('Informaticawetenschappen - 6 Bedrijfswetenschappen', M, 25);
   doc.text(pdfText('Ingediend op ' + new Date(sub.t).toLocaleString('nl-BE') + (S.test.start ? ' - gestart om ' + clock(S.test.start) + ', totale duur ' + dur(sub.t - S.test.start) : '')), M, 31);
@@ -1572,12 +1572,12 @@ function makePDF() {
     y += 6;
   });
   const n = doc.getNumberOfPages();
-  for (let p = 1; p <= n; p++) { doc.setPage(p); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(120, 140, 150); doc.text(pdfText('SQL-oefensessie 6BWE - ' + S.name + ' - pagina ' + p + '/' + n), W / 2, 291, { align: 'center' }); }
+  for (let p = 1; p <= n; p++) { doc.setPage(p); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(120, 140, 150); doc.text(pdfText('SQL-oefensessie 6BWE - ' + S.name + ' - poging ' + (S.test.attempts || 1) + ' - pagina ' + p + '/' + n), W / 2, 291, { align: 'center' }); }
   return doc;
 }
 function fileName() {
   const d = new Date(S.test.sub.t), pad = x => String(x).padStart(2, '0');
-  return 'Toets_SQL_' + S.name.trim().replace(/[^A-Za-z0-9À-ÿ]+/g, '_') + '_' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.pdf';
+  return 'Toets_SQL_' + S.name.trim().replace(/[^A-Za-z0-9À-ÿ]+/g, '_') + '_' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '_poging' + (S.test.attempts || 1) + '.pdf';
 }
 async function download() {
   const doc = makePDF(), name = fileName(), msg = $('#dlmsg');
@@ -1596,7 +1596,7 @@ async function download() {
 }
 function resultText() {
   const sub = S.test.sub, maxP = TEST.reduce((s, q) => s + q.p, 0);
-  return 'Eindtoets SQL - ' + S.name + ' (' + S.klas + ')\nIngediend: ' + new Date(sub.t).toLocaleString('nl-BE') + '\nScore: ' + sub.score + '/' + maxP + '\n\n' +
+  return 'Eindtoets SQL - ' + S.name + ' (' + S.klas + ') - poging ' + (S.test.attempts || 1) + '\nIngediend: ' + new Date(sub.t).toLocaleString('nl-BE') + '\nScore: ' + sub.score + '/' + maxP + '\n\n' +
     TEST.map((q, i) => (i + 1) + '. ' + strip(q.q) + '\n   ' + (q.type === 'mc' ? (S.test.ans[i] === undefined ? '(niet beantwoord)' : q.opts[S.test.ans[i]]) : (S.test.ans[i] || '(niet beantwoord)').trim()) + '\n   ' + (sub.res[i].ok ? 'Juist' : 'Fout') + ' ' + sub.res[i].pts + '/' + q.p).join('\n\n');
 }
 
