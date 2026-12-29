@@ -373,7 +373,7 @@ function viewTest() {
   if (!S.test.start) { S.test.start = S.test.last = Date.now(); save(); }
   const maxP = TEST.reduce((s, q) => s + q.p, 0);
   let h = '<div class="chap">Eindtoets · alle leerstof</div><h1>Eindtoets SQL</h1>' +
-    '<p class="lead">' + TEST.length + ' vragen, samen ' + maxP + ' punten. De SQL-vragen gebruiken een nieuwe databank: <code>rising_sun</code>, een hotel. Bekijk de tabellen eerst bij <a href="#databanken">Databanken</a>.</p>' +
+    '<p class="lead">' + TEST.length + ' vragen, samen ' + maxP + ' punten. De SQL-vragen gebruiken een nieuwe databank: <code>rising_sun</code>, een hotel. Bekijk de gegevens in de tabellen eerst bij <a href="#databanken">Databanken</a>.</p>' +
     '<div class="tip" style="border-left-color:var(--ink)"><b>Belangrijk: enkel je eerste poging telt mee voor punten.</b> Na het indienen kan je de toets opnieuw maken om te oefenen, maar die pogingen worden niet meer gequoteerd.</div>' +
     erd('rising_sun') + '<div class="tip">Met <b>Test query</b> zie je wat je query oplevert, maar je krijgt geen verbetering. Je kan maar één keer indienen. Daarna wordt je resultaat automatisch als PDF gedownload: dien dat bestand in bij je leerkracht. Klik bij een vraag op <b>rising_sun</b> om het ERD in een apart venster te openen. Dat venster kan je verschuiven en groter of kleiner maken.</div>' +
     '<div class="tnav" id="tnav">' + TEST.map((q, i) => '<a href="#toets" data-jump="' + i + '" class="' + (S.test.ans[i] !== undefined && S.test.ans[i] !== '' ? 'has' : '') + '">' + (i + 1) + '</a>').join('') + '</div>';
