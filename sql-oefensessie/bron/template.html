@@ -92,6 +92,9 @@ table.rs td.n{text-align:right}table.rs td.null{color:var(--muted);font-style:it
 .ex.solved{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
 .ex .num{font:700 13px Inter,sans-serif;color:var(--muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
 .db{font:600 12px 'JetBrains Mono',monospace;background:var(--ink);color:var(--bg);padding:2px 8px;border-radius:5px}
+button.db{min-height:30px;padding:0 10px;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px}button.db::after{content:'ERD';font:700 10px Inter,sans-serif;background:var(--pink);color:#fff;border-radius:4px;padding:1px 4px}
+.modal>div.wide{max-width:1000px;max-height:calc(100vh - 32px);overflow:auto}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:4px}
 .ex .q{font-size:17px;margin:0 0 12px}
 .opts{display:grid;gap:8px}
 .opts button{text-align:left;justify-content:flex-start;font-weight:400;border:2px solid var(--line);background:var(--soft);padding:10px 14px;height:auto;line-height:1.35;font-size:16px}
@@ -227,7 +230,7 @@ function resultHTML(r) {
   return h;
 }
 function toast(msg) { const t = $('#toast'); t.innerHTML = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); }
-function modal(html) { $('#mbox').innerHTML = html; $('#modal').classList.add('on'); const b = $('#mbox button'); if (b) b.focus(); }
+function modal(html, wide) { $('#mbox').classList.toggle('wide', !!wide); $('#mbox').innerHTML = html; $('#modal').classList.add('on'); const b = $('#mbox button'); if (b) b.focus(); }
 function closeModal() { $('#modal').classList.remove('on'); }
 const PRAISE = ['Top!', 'Sterk gedaan!', 'Helemaal juist!', 'Zo doet een data-analist het!', 'Knap werk!', 'Perfect!'];
 const praise = () => PRAISE[Math.floor(Math.random() * PRAISE.length)];
@@ -243,6 +246,7 @@ function erd(db) {
     box(E.l) + cn(true) + box(E.m, true) + cn(false) + box(E.r) +
     (E.x ? '<div class="xt">' + cn(false) + '<span>' + esc(E.m) + ' verwijst ook naar ' + esc(E.x) + '</span></div>' + box(E.x) : '') + '</div><p>' + esc(E.txt) + '</p></figure>';
 }
+const dbBtn = db => ERD[db] ? '<button class="db" data-erd="' + db + '" title="Toon het ERD van ' + db + '" aria-label="Toon het ERD van ' + db + '">' + db + '</button>' : '<span class="db">' + db + '</span>';
 /* runner widget: a textarea with run button */
 function runner(id, sql, opts = {}) {
   return '<div class="run" data-run="' + id + '"><div class="bar2"><span>' + (opts.label || 'Voorbeeld') + ' · Ctrl+Enter voert uit</span>' +
@@ -305,7 +309,7 @@ function viewLesson(L) {
 }
 function exCard(L, e, i) {
   const key = L.id + ':' + i, d = S.done[key];
-  let h = '<div class="ex' + (d ? ' solved' : '') + '" id="ex-' + key.replace(':', '-') + '" data-key="' + key + '"><div class="num">Oefening ' + (i + 1) + (e.type === 'sql' ? ' · schrijf zelf SQL <span class="db">' + e.db + '</span>' : ' · meerkeuze') + '</div><p class="q">' + e.q + '</p>';
+  let h = '<div class="ex' + (d ? ' solved' : '') + '" id="ex-' + key.replace(':', '-') + '" data-key="' + key + '"><div class="num">Oefening ' + (i + 1) + (e.type === 'sql' ? ' · schrijf zelf SQL ' + dbBtn(e.db) : ' · meerkeuze') + '</div><p class="q">' + e.q + '</p>';
   if (e.type === 'mc') {
     const pick = S.mc[key];
     h += '<div class="opts">' + e.opts.map((o, k) => {
@@ -354,10 +358,10 @@ function viewTest() {
   const maxP = TEST.reduce((s, q) => s + q.p, 0);
   let h = '<div class="chap">Eindtoets · alle leerstof</div><h1>Eindtoets SQL</h1>' +
     '<p class="lead">' + TEST.length + ' vragen, samen ' + maxP + ' punten. De SQL-vragen gebruiken een nieuwe databank: <code>rising_sun</code>, een hotel. Bekijk de tabellen eerst bij <a href="#databanken">Databanken</a>.</p>' +
-    erd('rising_sun') + '<div class="tip">Met <b>Test query</b> zie je wat je query oplevert, maar je krijgt geen verbetering. Je kan maar één keer indienen. Daarna wordt je resultaat automatisch als PDF gedownload: dien dat bestand in bij je leerkracht.</div>' +
+    erd('rising_sun') + '<div class="tip">Met <b>Test query</b> zie je wat je query oplevert, maar je krijgt geen verbetering. Je kan maar één keer indienen. Daarna wordt je resultaat automatisch als PDF gedownload: dien dat bestand in bij je leerkracht. Klik bij een vraag op <b>rising_sun</b> om het ERD te bekijken.</div>' +
     '<div class="tnav" id="tnav">' + TEST.map((q, i) => '<a href="#toets" data-jump="' + i + '" class="' + (S.test.ans[i] !== undefined && S.test.ans[i] !== '' ? 'has' : '') + '">' + (i + 1) + '</a>').join('') + '</div>';
   TEST.forEach((q, i) => {
-    h += '<div class="ex" id="tq-' + i + '" data-t="' + i + '"><div class="num">Vraag ' + (i + 1) + ' · ' + q.p + (q.p === 1 ? ' punt' : ' punten') + (q.type === 'sql' ? ' <span class="db">' + q.db + '</span>' : '') + '</div><p class="q">' + q.q + '</p>';
+    h += '<div class="ex" id="tq-' + i + '" data-t="' + i + '"><div class="num">Vraag ' + (i + 1) + ' · ' + q.p + (q.p === 1 ? ' punt' : ' punten') + (q.type === 'sql' ? ' ' + dbBtn(q.db) : '') + '</div><p class="q">' + q.q + '</p>';
     if (q.type === 'mc') h += '<div class="opts">' + q.opts.map((o, k) => '<button data-tmc="' + k + '" class="' + (S.test.ans[i] === k ? 'sel' : '') + '" aria-pressed="' + (S.test.ans[i] === k) + '">' + esc(o) + '</button>').join('') + '</div>';
     else h += runner('t-' + i, S.test.ans[i] || '', { label: 'Jouw antwoord', ph: '-- Schrijf hier je query' }).replace('Uitvoeren</button>', 'Test query</button>');
     h += '</div>';
@@ -610,6 +614,7 @@ document.addEventListener('click', ev => {
     modal('<h3 style="margin-top:0">Toets indienen?</h3><p>Je beantwoordde ' + n + ' van de ' + TEST.length + ' vragen. Na het indienen kan je niets meer aanpassen. Je resultaat wordt meteen als PDF gedownload.</p><div class="acts"><button class="pri" id="confirm">Ja, indienen</button><button id="cancel">Nog even nakijken</button></div>');
     return;
   }
+  if (t.dataset.erd) { modal('<div class="mhead"><h3 style="margin:0">Databank ' + esc(t.dataset.erd) + '</h3><button id="cancel">Sluiten</button></div>' + erd(t.dataset.erd), true); return; }
   if (t.id === 'cancel') { closeModal(); return; }
   if (t.id === 'confirm') {
     const res = grade();
